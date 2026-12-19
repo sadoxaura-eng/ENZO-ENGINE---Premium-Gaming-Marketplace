@@ -431,6 +431,16 @@ main{padding:0 14px}
 </div>
 </div>
 
+<div class="modal" id="adminLoginModal" onclick="outsideClose(event,'adminLoginModal')">
+<div class="modal-content">
+<div class="modal-head"><h2 id="adminLoginHeading">Admin Login</h2><button class="close" onclick="closeModal('adminLoginModal')">×</button></div>
+<p id="adminLoginHelp" style="color:var(--muted);margin:10px 0">Enter admin password</p>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;margin:8px 0 12px">
+<p id="adminLoginError" style="color:#ff6b7a;min-height:20px;margin:4px 0 10px"></p>
+<button class="btn" id="adminLoginSubmit" style="width:100%" onclick="submitAdminLogin()">Login</button>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -534,12 +544,33 @@ function closeModal(id){$(id).classList.remove("show")}
 function outsideClose(e,id){if(e.target.id===id)closeModal(id)}
 function showDetails(id){const p=products.find(x=>x.id===id);if(!p)return;$("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p><strong class="price">'+money(p.price)+'</strong><button class="btn" style="width:100%;margin-top:18px" onclick="addToCart(\''+p.id+'\');closeModal(\'detailModal\')">'+tr("addCart")+'</button>';$("detailModal").classList.add("show")}
 function checkout(){showToast(tr("checkoutNote"));closeModal("cartModal")}
-function adminLogin(){const pass=prompt(language==="ar"?"أدخل كلمة مرور المسؤول:":"Enter admin password:");if(pass===null)return;if(pass==="ENZO2026"){adminUnlocked=true;$("adminPanel").style.display="block";renderAdmin();$("adminPanel").scrollIntoView({behavior:"smooth"});}else showToast(language==="ar"?"كلمة المرور غير صحيحة":"Incorrect password")}
+function adminLogin(){
+$("adminPassword").value="";
+$("adminLoginError").textContent="";
+const ar=language==="ar";
+$("adminLoginHeading").textContent=ar?"تسجيل دخول المسؤول":tr("adminLogin");
+$("adminLoginHelp").textContent=ar?"أدخل كلمة مرور المسؤول":"Enter admin password";
+$("adminPassword").placeholder=ar?"كلمة المرور":"Password";
+$("adminLoginSubmit").textContent=ar?"دخول":"Login";
+$("adminLoginModal").classList.add("show");
+}
+function submitAdminLogin(){
+const pass=$("adminPassword").value;
+if(pass==="ENZO2026"){
+adminUnlocked=true;closeModal("adminLoginModal");
+$("adminPanel").style.display="block";renderAdmin();
+$("adminPanel").scrollIntoView({behavior:"smooth"});
+}else{
+$("adminLoginError").textContent=language==="ar"?"كلمة المرور غير صحيحة":"Incorrect password";
+$("adminPassword").value="";$("adminPassword").focus();
+}
+}
 function logoutAdmin(){adminUnlocked=false;$("adminPanel").style.display="none";$("marketplace").scrollIntoView({behavior:"smooth"})}
 function renderAdmin(){$("adminProducts").innerHTML=products.length?products.map(p=>'<div class="admin-item"><div><strong>'+escapeHTML(p.name)+'</strong><br><small>'+money(p.price)+' · '+escapeHTML(p.category)+'</small></div><button class="btn danger small" onclick="deleteProduct(\''+p.id+'\')">'+(language==="ar"?"حذف":"Delete")+'</button></div>').join(""):'<p>'+tr("noProducts")+'</p>'}
 function addProduct(){const name=$("newName").value.trim(),price=Number($("newPrice").value);if(!name||$("newPrice").value===""||!Number.isFinite(price)||price<0){showToast(language==="ar"?"أدخل الاسم والسعر بشكل صحيح":"Enter a name and valid price");return}products.push({id:"p"+Date.now(),name,price,category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim()});save(STORAGE.products,products);$("newName").value="";$("newPrice").value="";$("newEmoji").value="";$("newDescription").value="";renderProducts();renderAdmin();showToast(language==="ar"?"تمت إضافة المنتج":"Product added")}
 function deleteProduct(id){products=products.filter(p=>p.id!==id);cart=cart.filter(x=>x.id!==id);saveState();renderProducts();renderCart();renderAdmin()}
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
+$("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdminLogin()});
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
