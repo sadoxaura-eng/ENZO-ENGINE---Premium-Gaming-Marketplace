@@ -10,769 +10,566 @@
 
 <style>
 :root{
---bg:#080812;
---panel:#11111f;
---panel2:#19192b;
---purple:#925cff;
---blue:#24c8ff;
---text:#f5f3ff;
---muted:#9997b5;
---border:#292943;
---danger:#ff5277;
+  --bg:#080812;
+  --panel:#11111f;
+  --panel2:#19192b;
+  --purple:#925cff;
+  --blue:#24c8ff;
+  --text:#f5f3ff;
+  --muted:#9997b5;
+  --border:#292943;
+  --danger:#ff5277;
+  --green:#35e6a1;
+  --shadow:0 15px 50px #0007;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-background:var(--bg);
-color:var(--text);
-font-family:Arial,sans-serif;
-min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
 }
-button,input,select{font:inherit}
-button{cursor:pointer;border:0}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  background:
+    radial-gradient(circle at 15% 10%,#652cff20,transparent 35%),
+    radial-gradient(circle at 90% 35%,#00c8ff15,transparent 35%);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
 a{color:inherit;text-decoration:none}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--blue);
+  outline-offset:3px;
+}
+#intro{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#080812;
+  transition:opacity .7s,visibility .7s;
+}
+#intro.hide{opacity:0;visibility:hidden}
+.intro-logo{
+  font-size:clamp(35px,9vw,75px);
+  font-weight:1000;
+  letter-spacing:5px;
+  background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
+  background-size:200%;
+  color:transparent;
+  background-clip:text;
+  animation:shine 2s linear infinite,pulse 1.5s infinite;
+}
+.intro-sub{color:var(--muted);letter-spacing:5px;margin-top:12px}
+.loader{
+  width:190px;height:4px;background:#24243b;
+  border-radius:20px;margin-top:35px;overflow:hidden;
+}
+.loader span{
+  display:block;width:40%;height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--purple));
+  animation:loading 1.5s ease-in-out infinite;
+}
+@keyframes loading{0%{transform:translateX(-120%)}100%{transform:translateX(350%)}}
+@keyframes shine{to{background-position:200%}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 20px #925cff)}}
+
 header{
-position:sticky;
-top:0;
-z-index:20;
-background:#0b0b16ee;
-backdrop-filter:blur(15px);
-border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  background:#080812eF;
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
 }
 .nav{
-max-width:1200px;
-margin:auto;
-padding:15px 20px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:15px;
-flex-wrap:wrap;
+  max-width:1250px;margin:auto;padding:15px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
 }
 .brand{
-font-size:22px;
-font-weight:900;
-letter-spacing:2px;
-white-space:nowrap;
+  font-size:22px;font-weight:1000;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--blue),var(--purple));
+  color:transparent;background-clip:text;white-space:nowrap;
 }
-.brand span{color:var(--purple)}
-.navlinks{
-display:flex;
-gap:18px;
-color:var(--muted);
-font-size:13px;
+.navlinks{display:flex;align-items:center;gap:25px}
+.navlinks a{font-size:13px;color:var(--muted);transition:.2s}
+.navlinks a:hover{color:var(--blue)}
+.nav-actions{display:flex;align-items:center;gap:9px}
+select,.field,input,textarea{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;
+  padding:11px 12px;min-width:0;
 }
-.navlinks a:hover{color:white}
-.nav-actions{
-display:flex;
-align-items:center;
-gap:8px;
-}
+select option{background:var(--panel)}
 .btn{
-padding:11px 17px;
-border-radius:10px;
-background:linear-gradient(100deg,#8951ed,#287ce9);
-color:white;
-font-weight:bold;
+  border:0;border-radius:10px;padding:11px 17px;
+  font-weight:bold;color:white;
+  background:linear-gradient(110deg,#7040d8,#397de9);
+  transition:.25s;display:inline-flex;align-items:center;
+  justify-content:center;gap:7px;
 }
-.btn:hover{filter:brightness(1.15)}
-.btn.secondary{
-background:var(--panel2);
-border:1px solid var(--border);
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.btn.danger{background:#a92e4c}
+.btn.small{padding:8px 12px;font-size:12px}
+.cart-button{position:relative}
+.cart-count{
+  position:absolute;top:-8px;right:-7px;
+  background:var(--danger);color:white;
+  border-radius:50%;min-width:19px;height:19px;
+  display:grid;place-items:center;font-size:11px;
 }
-.btn.danger{background:#542033}
-.container{
-max-width:1200px;
-margin:auto;
-padding:25px 20px;
-}
+main{max-width:1250px;margin:auto;padding:0 22px}
 .hero{
-position:relative;
-overflow:hidden;
-padding:70px 25px;
-border:1px solid var(--border);
-border-radius:22px;
-background:
-radial-gradient(ellipse at 80% 20%,#542c8a55,transparent 45%),
-linear-gradient(130deg,#171329,#0d1422);
-text-align:center;
+  min-height:440px;display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  padding:65px 5px;
+}
+.hero:after{
+  content:"";position:absolute;width:350px;height:350px;
+  right:5%;top:50px;border-radius:50%;
+  border:1px solid #925cff50;
+  box-shadow:0 0 80px #925cff25,inset 0 0 80px #24c8ff15;
+  animation:rotate 18s linear infinite;
+}
+.hero:before{
+  content:"";position:absolute;width:230px;height:230px;
+  right:calc(5% + 60px);top:110px;border-radius:50%;
+  border:1px dashed #24c8ff70;
+  animation:rotate 12s linear infinite reverse;
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.hero-content{position:relative;z-index:2;max-width:650px}
+.eyebrow{
+  color:var(--blue);font-size:12px;letter-spacing:4px;
+  font-weight:bold;margin-bottom:18px;
 }
 .hero h1{
-font-size:clamp(29px,6vw,58px);
-line-height:1.25;
-margin-bottom:18px;
+  font-size:clamp(42px,7vw,76px);
+  line-height:1.05;font-weight:1000;
+  letter-spacing:-2px;margin-bottom:20px;
 }
-.gradient{
-background:linear-gradient(90deg,#a66aff,#25d4ff);
-background-clip:text;
--webkit-background-clip:text;
-color:transparent;
+.gradient-text{
+  background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
+  color:transparent;background-clip:text;
 }
-.hero p{
-color:var(--muted);
-max-width:620px;
-margin:0 auto 25px;
-line-height:1.8;
-}
+.hero p{color:var(--muted);line-height:1.8;max-width:520px;margin-bottom:25px}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
 .stats{
-display:flex;
-justify-content:center;
-gap:40px;
-flex-wrap:wrap;
-margin-top:38px;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin:10px 0 75px;
 }
-.stat strong{
-display:block;
-font-size:24px;
-color:#b68cff;
+.stat{
+  background:linear-gradient(145deg,#17172a,#10101c);
+  border:1px solid var(--border);border-radius:15px;
+  padding:22px;text-align:center;
 }
-.stat small{color:var(--muted)}
-.section-title{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:12px;
-margin:35px 0 18px;
-flex-wrap:wrap;
+.stat strong{display:block;font-size:27px;color:var(--blue);margin-bottom:7px}
+.stat span{font-size:12px;color:var(--muted)}
+.section{padding:35px 0 65px}
+.section-heading{
+  display:flex;justify-content:space-between;
+  align-items:end;gap:15px;margin-bottom:25px;flex-wrap:wrap;
 }
-.section-title h2{font-size:23px}
+.section-heading h2{font-size:30px}
+.section-heading p{color:var(--muted);font-size:13px;margin-top:7px}
 .toolbar{
-display:flex;
-gap:10px;
-flex-wrap:wrap;
-margin:18px 0;
+  display:grid;grid-template-columns:minmax(180px,1fr) 150px 170px;
+  gap:12px;margin-bottom:18px;
 }
-input,select{
-background:var(--panel);
-border:1px solid var(--border);
-color:white;
-border-radius:10px;
-padding:12px;
-outline:none;
-min-width:0;
+.search-wrap{position:relative}
+.search-wrap input{width:100%;height:45px}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 25px}
+.category-btn{
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--muted);padding:9px 16px;border-radius:30px;
+  font-size:12px;transition:.2s;
 }
-input:focus,select:focus{border-color:var(--purple)}
-select option{background:var(--panel)}
-#search{flex:1;min-width:180px}
-.categories{
-display:flex;
-gap:9px;
-flex-wrap:wrap;
-margin-bottom:20px;
-}
-.cat{
-background:var(--panel);
-color:var(--muted);
-padding:10px 15px;
-border:1px solid var(--border);
-border-radius:30px;
-}
-.cat.active,.cat:hover{
-background:#30204d;
-color:white;
-border-color:var(--purple);
+.category-btn.active,.category-btn:hover{
+  color:white;border-color:var(--purple);
+  background:#7040d82b;
 }
 .products{
-display:grid;
-grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-gap:17px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;
 }
 .product{
-background:var(--panel);
-border:1px solid var(--border);
-border-radius:16px;
-overflow:hidden;
-transition:.25s;
+  background:linear-gradient(145deg,#17172a,#10101b);
+  border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;transition:.3s;min-width:0;
 }
 .product:hover{
-transform:translateY(-5px);
-border-color:#8050d8;
+  transform:translateY(-6px);
+  border-color:#925cff99;box-shadow:0 12px 35px #652cff20;
 }
-.product-image{
-height:155px;
-background:linear-gradient(140deg,#252044,#122b40);
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:60px;
+.product-art{
+  height:155px;display:grid;place-items:center;
+  background:
+    radial-gradient(circle at 50% 50%,#7040d855,transparent 65%),
+    linear-gradient(140deg,#1b1b32,#10101d);
+  font-size:65px;position:relative;
+}
+.product-art:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent,#08081255);
 }
 .product-body{padding:16px}
-.product-body h3{
-font-size:16px;
-margin-bottom:8px;
+.product-category{
+  font-size:10px;color:var(--blue);
+  text-transform:uppercase;letter-spacing:2px;
 }
-.product-body p{
-font-size:12px;
-color:var(--muted);
-line-height:1.6;
-min-height:38px;
+.product h3{font-size:16px;margin:9px 0}
+.product-desc{
+  font-size:12px;color:var(--muted);
+  line-height:1.6;min-height:38px;
 }
-.price{
-color:#b68cff;
-font-size:19px;
-font-weight:bold;
-margin:13px 0;
+.product-bottom{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:7px;margin-top:17px;
 }
-.product-actions{display:flex;gap:8px}
-.product-actions button{
-flex:1;
-font-size:12px;
-padding:10px 6px;
-border-radius:8px;
-}
+.price{font-weight:bold;color:var(--green);font-size:17px}
+.product-actions{display:flex;gap:7px;margin-top:13px}
+.product-actions button{flex:1}
 .empty{
-text-align:center;
-color:var(--muted);
-padding:35px;
-grid-column:1/-1;
-}
-footer{
-border-top:1px solid var(--border);
-margin-top:55px;
-padding:30px 20px;
-text-align:center;
-color:var(--muted);
-line-height:2;
-}
-footer a:hover{color:var(--blue)}
-.modal{
-display:none;
-position:fixed;
-inset:0;
-background:#000b;
-z-index:100;
-align-items:center;
-justify-content:center;
-padding:15px;
-}
-.modal.show{display:flex}
-.modal-box{
-width:min(490px,100%);
-background:var(--panel);
-border:1px solid var(--border);
-border-radius:18px;
-padding:23px;
-max-height:88vh;
-overflow:auto;
-}
-.modal-head{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-margin-bottom:18px;
-}
-.close{
-background:var(--panel2);
-color:white;
-padding:8px 12px;
-border-radius:8px;
-}
-.cart-item{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-padding:13px 0;
-border-bottom:1px solid var(--border);
-}
-.cart-item button{
-background:#44202d;
-color:#ff8298;
-padding:7px 10px;
-border-radius:6px;
+  grid-column:1/-1;text-align:center;
+  color:var(--muted);padding:60px 15px;
+  border:1px dashed var(--border);border-radius:15px;
 }
 .notice{
-color:var(--muted);
-font-size:12px;
-line-height:1.7;
-margin-top:15px;
+  border:1px solid #24c8ff44;background:#24c8ff0c;
+  border-radius:12px;padding:15px;color:var(--muted);
+  font-size:12px;line-height:1.7;margin-bottom:20px;
 }
-.admin-panel{
-display:none;
-margin-top:25px;
-background:var(--panel);
-padding:20px;
-border:1px solid var(--border);
-border-radius:15px;
+#adminPanel{display:none}
+.admin-box{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:22px;margin-bottom:20px;
 }
-.admin-panel.show{display:block}
-.field{
-display:grid;
-gap:7px;
-margin:13px 0;
+.admin-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin-top:18px;
 }
-.field label{font-size:13px;color:var(--muted)}
-.field input,.field select{width:100%}
-.admin-product{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-padding:12px 0;
-border-bottom:1px solid var(--border);
+.admin-grid input,.admin-grid select,.admin-grid textarea{width:100%}
+.admin-grid textarea{grid-column:1/-1;min-height:90px;resize:vertical}
+.admin-products{display:grid;gap:10px}
+.admin-item{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:13px;background:var(--panel2);
+  border-radius:10px;border:1px solid var(--border);
 }
-[dir="rtl"]{text-align:right}
-[dir="rtl"] .nav{direction:rtl}
-[dir="rtl"] .cart-item,
-[dir="rtl"] .admin-product{direction:rtl}
-@media(max-width:650px){
-.nav{justify-content:center}
-.navlinks{justify-content:center}
-.hero{padding:45px 17px}
-.container{padding:18px 14px}
-.nav-actions{justify-content:center}
+.admin-item small{color:var(--muted)}
+footer{
+  border-top:1px solid var(--border);
+  padding:35px 22px;margin-top:30px;
+  background:#0b0b16;
+}
+.footer-inner{
+  max-width:1250px;margin:auto;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:20px;flex-wrap:wrap;
+}
+.footer-inner p{font-size:12px;color:var(--muted);line-height:1.8}
+.footer-links{display:flex;gap:12px;flex-wrap:wrap}
+.footer-links a{font-size:12px;color:var(--blue)}
+.modal{
+  position:fixed;inset:0;z-index:500;
+  display:none;align-items:center;justify-content:center;
+  padding:15px;background:#000b;backdrop-filter:blur(7px);
+}
+.modal.show{display:flex}
+.modal-content{
+  width:min(520px,100%);max-height:90vh;overflow:auto;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:18px;padding:23px;box-shadow:var(--shadow);
+  animation:modalIn .25s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.modal-head{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:20px;
+}
+.close{
+  background:var(--panel2);border:1px solid var(--border);
+  color:white;border-radius:8px;width:35px;height:35px;font-size:20px;
+}
+.cart-list{display:grid;gap:12px}
+.cart-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;background:var(--panel2);border-radius:10px;
+}
+.cart-row .emoji{font-size:30px}
+.cart-row .info{flex:1;min-width:0}
+.cart-row small{display:block;color:var(--muted);margin-top:5px}
+.cart-total{
+  border-top:1px solid var(--border);
+  padding-top:17px;margin-top:17px;
+  display:flex;justify-content:space-between;font-size:19px;
+}
+.detail-emoji{
+  height:150px;display:grid;place-items:center;
+  background:var(--panel2);border-radius:12px;font-size:75px;
+  margin-bottom:17px;
+}
+.toast{
+  position:fixed;bottom:25px;left:50%;
+  transform:translate(-50%,100px);
+  background:#202038;border:1px solid var(--border);
+  color:white;padding:13px 20px;border-radius:10px;
+  z-index:99999;transition:.3s;box-shadow:var(--shadow);
+  max-width:90%;text-align:center;font-size:13px;
+}
+.toast.show{transform:translate(-50%,0)}
+.hidden{display:none!important}
+[dir="rtl"] .hero:after{right:auto;left:5%}
+[dir="rtl"] .hero:before{right:auto;left:calc(5% + 60px)}
+[dir="rtl"] .cart-count{right:auto;left:-7px}
+[dir="rtl"] .product-bottom{direction:rtl}
+@media(max-width:950px){
+  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero:after{opacity:.45}
+}
+@media(max-width:680px){
+  .nav{padding:12px 14px;flex-wrap:wrap}
+  .brand{font-size:18px}
+  .navlinks{order:3;width:100%;justify-content:center;gap:22px}
+  .nav-actions{margin-left:auto}
+  .nav-actions select{max-width:105px;padding:9px 5px;font-size:11px}
+  .nav-actions .btn{padding:9px 11px}
+  main{padding:0 14px}
+  .hero{min-height:390px;padding:50px 0}
+  .hero:after{width:220px;height:220px;right:-100px;top:80px}
+  .hero:before{display:none}
+  .hero h1{font-size:45px}
+  .stats{gap:8px;margin-bottom:45px}
+  .stat{padding:15px 5px}
+  .stat strong{font-size:21px}
+  .stat span{font-size:10px}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .product-art{height:125px;font-size:52px}
+  .product-body{padding:12px}
+  .product h3{font-size:14px}
+  .product-desc{font-size:11px}
+  .product-actions{flex-direction:column}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .toolbar .search-wrap{grid-column:1/-1}
+  .admin-grid{grid-template-columns:1fr}
+  .admin-grid textarea{grid-column:auto}
+  .section-heading h2{font-size:25px}
+}
+@media(max-width:370px){
+  .products{grid-template-columns:1fr}
+  .navlinks{gap:12px}
 }
 </style>
 </head>
 
 <body>
 
+<div id="intro">
+  <div class="intro-logo">ENZO ENGINE</div>
+  <div class="intro-sub">PREMIUM MARKETPLACE</div>
+  <div class="loader"><span></span></div>
+</div>
+
 <header>
-<nav class="nav">
-<a class="brand" href="#home">ENZO <span>ENGINE</span></a>
+  <nav class="nav">
+    <a class="brand" href="#home">ENZO ENGINE</a>
 
-<div class="navlinks">
-<a href="#home" data-i="home">Home</a>
-<a href="#store" data-i="store">Marketplace</a>
-<a href="#contact" data-i="contact">Support</a>
-</div>
+    <div class="navlinks">
+      <a href="#home" data-i="home">Home</a>
+      <a href="#marketplace" data-i="market">Marketplace</a>
+      <a href="#support" data-i="support">Support</a>
+    </div>
 
-<div class="nav-actions">
-<select id="language" aria-label="Language">
-<option value="en">English</option>
-<option value="ar">العربية</option>
-<option value="fr">Français</option>
-<option value="es">Español</option>
-<option value="hi">हिन्दी</option>
-<option value="tr">Türkçe</option>
-<option value="zh">中文</option>
-<option value="pt">Português</option>
-</select>
-<button class="btn secondary" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
-</div>
-</nav>
+    <div class="nav-actions">
+      <select id="language" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="hi">हिन्दी</option>
+        <option value="tr">Türkçe</option>
+        <option value="zh">中文</option>
+        <option value="pt">Português</option>
+      </select>
+      <button class="btn cart-button" onclick="openCart()">
+        🛒 <span data-i="cart">Cart</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </nav>
 </header>
 
-<main class="container">
+<main>
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="eyebrow" data-i="eyebrow">NEXT GENERATION DIGITAL STORE</div>
+      <h1>LEVEL UP<br><span class="gradient-text">YOUR GAME.</span></h1>
+      <p data-i="heroText">Discover premium gaming tools, applications and digital products. Your next level starts here.</p>
+      <div class="hero-buttons">
+        <a href="#marketplace" class="btn" data-i="explore">Explore Marketplace ↗</a>
+        <a href="https://t.me/enzosaad" target="_blank" rel="noopener" class="btn secondary" data-i="contact">Contact Us</a>
+      </div>
+    </div>
+  </section>
 
-<section class="hero" id="home">
-<h1 data-i="hero">YOUR NEXT LEVEL<br><span class="gradient">STARTS HERE</span></h1>
-<p data-i="desc">Discover premium gaming tools, applications and digital products in one place.</p>
-<a href="#store" class="btn" data-i="explore">Explore Marketplace</a>
+  <section class="stats">
+    <div class="stat"><strong>24/7</strong><span data-i="support247">Community Support</span></div>
+    <div class="stat"><strong>100%</strong><span data-i="digital">Digital Products</span></div>
+    <div class="stat"><strong>ENZO</strong><span data-i="premium">Premium Experience</span></div>
+  </section>
 
-<div class="stats">
-<div class="stat"><strong>24/7</strong><small data-i="support">Support</small></div>
-<div class="stat"><strong>100%</strong><small data-i="digital">Digital Products</small></div>
-<div class="stat"><strong>ENZO</strong><small data-i="quality">Premium Experience</small></div>
-</div>
-</section>
+  <section class="section" id="marketplace">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow" data-i="storeLabel">DISCOVER OUR COLLECTION</div>
+        <h2 data-i="marketTitle">Marketplace</h2>
+        <p data-i="marketDesc">Find your next favorite digital product.</p>
+      </div>
+      <span style="color:var(--muted);font-size:12px" id="productCount"></span>
+    </div>
 
-<section id="store">
-<div class="section-title">
-<h2 data-i="featured">Featured Products</h2>
-<span style="color:var(--muted);font-size:12px">ENZO MARKETPLACE</span>
-</div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+      </div>
+      <select id="currency" onchange="renderProducts();renderCart()">
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="MAD">MAD (DH)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="INR">INR (₹)</option>
+        <option value="TRY">TRY (₺)</option>
+      </select>
+      <select id="sort" onchange="renderProducts()">
+        <option value="default" data-i="sortDefault">Default sorting</option>
+        <option value="low" data-i="sortLow">Price: Low to High</option>
+        <option value="high" data-i="sortHigh">Price: High to Low</option>
+        <option value="az" data-i="sortAZ">Name: A to Z</option>
+      </select>
+    </div>
 
-<div class="toolbar">
-<input id="search" data-placeholder="search" placeholder="Search products..." oninput="renderProducts()">
+    <div class="categories" id="categories">
+      <button class="category-btn active" data-cat="All" data-i="all" onclick="setCategory('All',this)">All</button>
+      <button class="category-btn" data-cat="Apps" data-i="apps" onclick="setCategory('Apps',this)">Apps</button>
+      <button class="category-btn" data-cat="Gaming" data-i="gaming" onclick="setCategory('Gaming',this)">Gaming</button>
+      <button class="category-btn" data-cat="Tools" data-i="tools" onclick="setCategory('Tools',this)">Tools</button>
+      <button class="category-btn" data-cat="Other" data-i="other" onclick="setCategory('Other',this)">Other</button>
+    </div>
 
-<select id="currency" onchange="renderProducts();renderCart()">
-<option value="USD">USD ($)</option>
-<option value="EUR">EUR (€)</option>
-<option value="MAD">MAD (DH)</option>
-<option value="GBP">GBP (£)</option>
-<option value="INR">INR (₹)</option>
-<option value="TRY">TRY (₺)</option>
-</select>
+    <div class="products" id="products"></div>
+  </section>
 
-<select id="sort" onchange="renderProducts()">
-<option value="default" data-i="defaultSort">Default order</option>
-<option value="low" data-i="lowSort">Price: Low to High</option>
-<option value="high" data-i="highSort">Price: High to Low</option>
-</select>
-</div>
+  <section class="section" id="adminPanel">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">ENZO ENGINE CONTROL CENTER</div>
+        <h2 data-i="adminTitle">Admin Dashboard</h2>
+        <p data-i="adminDesc">Manage your marketplace products.</p>
+      </div>
+      <button class="btn danger small" onclick="logoutAdmin()" data-i="logout">Logout</button>
+    </div>
 
-<div class="categories" id="categories"></div>
-<div class="products" id="products"></div>
-</section>
+    <div class="notice" data-i="demoNotice">
+      Demo dashboard: products are saved in this browser only. A real shared marketplace requires a backend and database.
+    </div>
 
-<section class="admin-panel" id="adminPanel">
-<div class="section-title">
-<h2>ENZO ADMIN DASHBOARD</h2>
-<button class="close" onclick="closeAdmin()">✕</button>
-</div>
+    <div class="admin-box">
+      <h3 data-i="addProduct">➕ Add New Product</h3>
+      <div class="admin-grid">
+        <input id="newName" placeholder="Product name">
+        <input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (USD)">
+        <select id="newCategory">
+          <option value="Apps" data-i="apps">Apps</option>
+          <option value="Gaming" data-i="gaming">Gaming</option>
+          <option value="Tools" data-i="tools">Tools</option>
+          <option value="Other" data-i="other">Other</option>
+        </select>
+        <input id="newEmoji" maxlength="8" placeholder="Product emoji (e.g. 🎮)">
+        <textarea id="newDescription" placeholder="Product description"></textarea>
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="addProduct()" data-i="addButton">Add Product</button>
+    </div>
 
-<p class="notice">Demo dashboard: changes are saved in this browser only.</p>
-
-<div class="field">
-<label>Product name</label>
-<input id="newName" maxlength="80" placeholder="Product name">
-</div>
-
-<div class="field">
-<label>Price (USD)</label>
-<input id="newPrice" type="number" min="0.01" max="100000" step="0.01" placeholder="9.99">
-</div>
-
-<div class="field">
-<label>Category</label>
-<select id="newCategory">
-<option>Apps</option>
-<option>Gaming</option>
-<option>Tools</option>
-<option>Other</option>
-</select>
-</div>
-
-<div class="field">
-<label>Emoji</label>
-<input id="newEmoji" maxlength="8" placeholder="🎮">
-</div>
-
-<div class="field">
-<label>Description</label>
-<input id="newDescription" maxlength="200" placeholder="Product description">
-</div>
-
-<button class="btn" onclick="addProduct()">Add Product</button>
-
-<h3 style="margin-top:25px">Manage Products</h3>
-<div id="adminProducts"></div>
-</section>
-
+    <div class="admin-box">
+      <h3 data-i="manageProducts">Manage Products</h3>
+      <div class="admin-products" id="adminProducts" style="margin-top:15px"></div>
+    </div>
+  </section>
 </main>
 
-<footer id="contact">
-<div class="brand">ENZO <span>ENGINE</span></div>
-<p data-i="footer">Premium Gaming Marketplace</p>
-<p>
-<a href="https://t.me/enzosaad" target="_blank" rel="noopener">Telegram Support</a>
-·
-<a href="https://t.me/enzoengine" target="_blank" rel="noopener">Official Channel</a>
-</p>
-<p>© 2026 ENZO ENGINE. All rights reserved.</p>
-<button class="btn secondary" style="margin-top:12px" onclick="adminLogin()">Admin</button>
+<footer id="support">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="#home">ENZO ENGINE</a>
+      <p data-i="footerText">Premium digital gaming marketplace.</p>
+      <p>© <span id="year"></span> ENZO ENGINE. <span data-i="rights">All rights reserved.</span></p>
+    </div>
+    <div class="footer-links">
+      <a href="https://t.me/enzosaad" target="_blank" rel="noopener">Telegram Support</a>
+      <a href="https://t.me/enzoengine" target="_blank" rel="noopener">Official Channel</a>
+      <button class="btn secondary small" onclick="adminLogin()" data-i="adminLogin">Admin Login</button>
+    </div>
+  </div>
 </footer>
 
-<div class="modal" id="cartModal" onclick="if(event.target===this)closeCart()">
-<div class="modal-box">
-<div class="modal-head">
-<h2 data-i="yourCart">Your Cart</h2>
-<button class="close" onclick="closeCart()">✕</button>
-</div>
-<div id="cartItems"></div>
-<div class="price" id="cartTotal"></div>
-<button class="btn" style="width:100%" onclick="checkout()" data-i="checkout">Continue</button>
-<p class="notice" data-i="checkoutNote">Demo checkout only. No payment is processed.</p>
-</div>
+<!-- CART MODAL -->
+<div class="modal" id="cartModal" onclick="outsideClose(event,'cartModal')">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2 data-i="yourCart">Your Cart</h2>
+      <button class="close" onclick="closeModal('cartModal')">×</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="cart-total">
+      <span data-i="total">Total</span>
+      <strong id="cartTotal">$0.00</strong>
+    </div>
+    <button class="btn" style="width:100%;margin-top:18px" onclick="checkout()" data-i="checkout">Proceed to Checkout</button>
+    <p style="font-size:11px;color:var(--muted);margin-top:12px" data-i="checkoutNote">Demo checkout only. No real payment is processed.</p>
+  </div>
 </div>
 
-<div class="modal" id="detailModal" onclick="if(event.target===this)closeDetail()">
-<div class="modal-box">
-<div class="modal-head">
-<h2 id="detailTitle">Product</h2>
-<button class="close" onclick="closeDetail()">✕</button>
+<!-- PRODUCT DETAILS -->
+<div class="modal" id="detailModal" onclick="outsideClose(event,'detailModal')">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2 data-i="productDetails">Product Details</h2>
+      <button class="close" onclick="closeModal('detailModal')">×</button>
+    </div>
+    <div id="detailContent"></div>
+  </div>
 </div>
-<div id="detailContent"></div>
-</div>
-</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 "use strict";
 
-/* TRANSLATIONS */
+/* =========================
+   STORAGE AND DEFAULT DATA
+========================= */
 
-const translations={
-en:{
-home:"Home",store:"Marketplace",contact:"Support",
-hero:"YOUR NEXT LEVEL<br><span class='gradient'>STARTS HERE</span>",
-desc:"Discover premium gaming tools, applications and digital products in one place.",
-explore:"Explore Marketplace",support:"Support",digital:"Digital Products",
-quality:"Premium Experience",featured:"Featured Products",
-yourCart:"Your Cart",checkout:"Continue",
-checkoutNote:"Demo checkout only. No payment is processed.",
-footer:"Premium Gaming Marketplace",details:"Details",
-add:"Add to Cart",empty:"No products found.",all:"All",
-remove:"Remove",total:"Total",added:"Added to cart",
-login:"Enter admin password",wrong:"Incorrect password",
-emptyCart:"Your cart is empty.",search:"Search products...",
-defaultSort:"Default order",lowSort:"Price: Low to High",
-highSort:"Price: High to Low",required:"Please complete all fields.",
-productAdded:"Product added successfully."
-},
-ar:{
-home:"الرئيسية",store:"المتجر",contact:"الدعم",
-hero:"مستواك القادم<br><span class='gradient'>يبدأ من هنا</span>",
-desc:"اكتشف أدوات الألعاب والتطبيقات والمنتجات الرقمية المميزة في مكان واحد.",
-explore:"اكتشف المتجر",support:"الدعم",digital:"منتجات رقمية",
-quality:"تجربة مميزة",featured:"منتجات مميزة",
-yourCart:"سلة المشتريات",checkout:"متابعة",
-checkoutNote:"هذه نسخة تجريبية ولا تتم أي عملية دفع.",
-footer:"متجر الألعاب المميز",details:"التفاصيل",
-add:"أضف للسلة",empty:"لا توجد منتجات.",all:"الكل",
-remove:"حذف",total:"المجموع",added:"تمت الإضافة للسلة",
-login:"أدخل كلمة مرور الإدارة",wrong:"كلمة المرور خاطئة",
-emptyCart:"السلة فارغة.",search:"ابحث عن المنتجات...",
-defaultSort:"الترتيب الافتراضي",lowSort:"السعر: من الأقل للأعلى",
-highSort:"السعر: من الأعلى للأقل",required:"يرجى ملء جميع الخانات.",
-productAdded:"تمت إضافة المنتج بنجاح."
-},
-fr:{
-home:"Accueil",store:"Boutique",contact:"Assistance",
-hero:"VOTRE PROCHAIN NIVEAU<br><span class='gradient'>COMMENCE ICI</span>",
-desc:"Découvrez des outils de jeu, applications et produits numériques.",
-explore:"Explorer la boutique",support:"Assistance",
-digital:"Produits numériques",quality:"Expérience premium",
-featured:"Produits en vedette",yourCart:"Votre panier",
-checkout:"Continuer",checkoutNote:"Démo uniquement. Aucun paiement effectué.",
-footer:"Boutique gaming premium",details:"Détails",
-add:"Ajouter",empty:"Aucun produit trouvé.",all:"Tout",
-remove:"Supprimer",total:"Total",added:"Ajouté au panier",
-login:"Mot de passe administrateur",wrong:"Mot de passe incorrect",
-emptyCart:"Votre panier est vide.",search:"Rechercher...",
-defaultSort:"Ordre par défaut",lowSort:"Prix croissant",
-highSort:"Prix décroissant",required:"Veuillez remplir tous les champs.",
-productAdded:"Produit ajouté."
-},
-es:{
-home:"Inicio",store:"Tienda",contact:"Soporte",
-hero:"TU PRÓXIMO NIVEL<br><span class='gradient'>COMIENZA AQUÍ</span>",
-desc:"Descubre herramientas gaming, aplicaciones y productos digitales.",
-explore:"Explorar tienda",support:"Soporte",digital:"Productos digitales",
-quality:"Experiencia premium",featured:"Productos destacados",
-yourCart:"Tu carrito",checkout:"Continuar",
-checkoutNote:"Solo demostración. No se procesa ningún pago.",
-footer:"Tienda gaming premium",details:"Detalles",
-add:"Añadir",empty:"No hay productos.",all:"Todos",
-remove:"Eliminar",total:"Total",added:"Añadido al carrito",
-login:"Contraseña de administrador",wrong:"Contraseña incorrecta",
-emptyCart:"Tu carrito está vacío.",search:"Buscar productos...",
-defaultSort:"Orden predeterminado",lowSort:"Precio ascendente",
-highSort:"Precio descendente",required:"Completa todos los campos.",
-productAdded:"Producto añadido."
-},
-hi:{
-home:"होम",store:"मार्केटप्लेस",contact:"सहायता",
-hero:"आपका अगला स्तर<br><span class='gradient'>यहाँ से शुरू होता है</span>",
-desc:"गेमिंग टूल, ऐप और डिजिटल उत्पाद खोजें।",
-explore:"मार्केटप्लेस देखें",support:"सहायता",
-digital:"डिजिटल उत्पाद",quality:"प्रीमियम अनुभव",
-featured:"विशेष उत्पाद",yourCart:"आपकी कार्ट",
-checkout:"जारी रखें",checkoutNote:"डेमो है। कोई भुगतान नहीं होगा।",
-footer:"प्रीमियम गेमिंग मार्केटप्लेस",details:"विवरण",
-add:"कार्ट में जोड़ें",empty:"कोई उत्पाद नहीं मिला।",all:"सभी",
-remove:"हटाएँ",total:"कुल",added:"कार्ट में जोड़ा गया",
-login:"एडमिन पासवर्ड",wrong:"गलत पासवर्ड",
-emptyCart:"कार्ट खाली है।",search:"उत्पाद खोजें...",
-defaultSort:"डिफ़ॉल्ट क्रम",lowSort:"कम से अधिक कीमत",
-highSort:"अधिक से कम कीमत",required:"सभी फ़ील्ड भरें।",
-productAdded:"उत्पाद जोड़ा गया।"
-},
-tr:{
-home:"Ana Sayfa",store:"Mağaza",contact:"Destek",
-hero:"YENİ SEVİYEN<br><span class='gradient'>BURADA BAŞLIYOR</span>",
-desc:"Oyun araçlarını, uygulamaları ve dijital ürünleri keşfet.",
-explore:"Mağazayı Keşfet",support:"Destek",
-digital:"Dijital Ürünler",quality:"Premium Deneyim",
-featured:"Öne Çıkan Ürünler",yourCart:"Sepetim",
-checkout:"Devam et",checkoutNote:"Demo sürümüdür. Ödeme alınmaz.",
-footer:"Premium Oyun Mağazası",details:"Detaylar",
-add:"Sepete Ekle",empty:"Ürün bulunamadı.",all:"Tümü",
-remove:"Sil",total:"Toplam",added:"Sepete eklendi",
-login:"Yönetici şifresi",wrong:"Yanlış şifre",
-emptyCart:"Sepet boş.",search:"Ürün ara...",
-defaultSort:"Varsayılan sıralama",lowSort:"Artan fiyat",
-highSort:"Azalan fiyat",required:"Tüm alanları doldurun.",
-productAdded:"Ürün eklendi."
-},
-zh:{
-home:"首页",store:"商城",contact:"支持",
-hero:"你的下一个等级<br><span class='gradient'>从这里开始</span>",
-desc:"探索游戏工具、应用程序和数字产品。",
-explore:"探索商城",support:"支持",digital:"数字产品",
-quality:"高级体验",featured:"精选产品",yourCart:"购物车",
-checkout:"继续",checkoutNote:"演示版本，不会处理付款。",
-footer:"高级游戏商城",details:"详情",
-add:"加入购物车",empty:"没有找到产品。",all:"全部",
-remove:"删除",total:"总计",added:"已加入购物车",
-login:"管理员密码",wrong:"密码错误",
-emptyCart:"购物车为空。",search:"搜索产品...",
-defaultSort:"默认排序",lowSort:"价格从低到高",
-highSort:"价格从高到低",required:"请填写所有字段。",
-productAdded:"产品已添加。"
-},
-pt:{
-home:"Início",store:"Loja",contact:"Suporte",
-hero:"SEU PRÓXIMO NÍVEL<br><span class='gradient'>COMEÇA AQUI</span>",
-desc:"Descubra ferramentas de jogos, aplicativos e produtos digitais.",
-explore:"Explorar loja",support:"Suporte",
-digital:"Produtos digitais",quality:"Experiência premium",
-featured:"Produtos em destaque",yourCart:"Seu carrinho",
-checkout:"Continuar",checkoutNote:"Demonstração. Nenhum pagamento é processado.",
-footer:"Loja premium de jogos",details:"Detalhes",
-add:"Adicionar",empty:"Nenhum produto encontrado.",all:"Todos",
-remove:"Remover",total:"Total",added:"Adicionado ao carrinho",
-login:"Senha de administrador",wrong:"Senha incorreta",
-emptyCart:"Seu carrinho está vazio.",search:"Pesquisar produtos...",
-defaultSort:"Ordem padrão",lowSort:"Menor preço primeiro",
-highSort:"Maior preço primeiro",required:"Preencha todos os campos.",
-productAdded:"Produto adicionado."
-}
+const STORAGE = {
+  products:"enzo_engine_products_v3",
+  cart:"enzo_engine_cart_v3",
+  language:"enzo_engine_language_v3"
 };
 
-/* CURRENCY */
-
-const rates={
-USD:1,
-EUR:0.92,
-MAD:10,
-GBP:0.79,
-INR:83,
-TRY:32
-};
-
-const symbols={
-USD:"$",
-EUR:"€",
-MAD:"DH",
-GBP:"£",
-INR:"₹",
-TRY:"₺"
-};
-
-/* DEFAULT PRODUCTS */
-
-const defaults=[
-{
-id:1,
-name:"Gaming Premium Tool",
-category:"Gaming",
-price:9.99,
-emoji:"🎮",
-description:"Premium gaming digital tool."
-},
-{
-id:2,
-name:"Utility Application",
-category:"Apps",
-price:4.99,
-emoji:"📱",
-description:"Useful application for your device."
-},
-{
-id:3,
-name:"Performance Toolkit",
-category:"Tools",
-price:7.5,
-emoji:"⚡",
-description:"Digital performance toolkit."
-},
-{
-id:4,
-name:"VIP Digital Access",
-category:"Other",
-price:14.99,
-emoji:"💎",
-description:"Premium digital access product."
-}
-];
-
-/* STORAGE */
-
-function load(key,fallback){
-try{
-const value=JSON.parse(localStorage.getItem(key));
-return value===null?fallback:value;
-}catch(error){
-return fallback;
-}
-}
-
-function save(){
-try{
-localStorage.setItem("enzo_products",JSON.stringify(products));
-localStorage.setItem("enzo_cart",JSON.stringify(cart));
-localStorage.setItem("enzo_language",language);
-}catch(error){
-console.error("Storage error:",error);
-}
-}
-
-function validProduct(p){
-return p &&
-Number.isFinite(Number(p.id)) &&
-typeof p.name==="string" &&
-Number.isFinite(Number(p.price)) &&
-Number(p.price)>=0 &&
-typeof p.category==="string";
-}
-
-let products=load("enzo_products",defaults);
-let cart=load("enzo_cart",[]);
-let language=localStorage.getItem("enzo_language")||"en";
-let currentCategory="All";
-
-if(!Array.isArray(products))products=defaults;
-products=products.filter(validProduct);
-
-if(!products.length)products=defaults;
-
-if(!Array.isArray(cart))cart=[];
-
-cart=cart.filter(item=>
-item &&
-Number.isFinite(Number(item.id)) &&
-products.some(p=>p.id===Number(item.id)) &&
-Number(item.qty)>0
-).map(item=>({
-id:Number(item.id),
-qty:Math.min(99,Math.floor(Number(item.qty)))
-}));
-
-if(!translations[language])language="en";
-
-let adminUnlocked=false;
-
-/* HELPERS */
-
-function t(key){
-return translations[language]?.[key]||
-translations.en[key]||
-key;
-}
-
-function escapeText(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
-}
-
-function money(price){
-const currency=document.getElementById("currency").value;
-const rate=rates[currency]||1;
-return (symbols[currency]||"$")+(Number(price)*rate).toFixed(2);
-}
-
-function getProduct(id){
-return products.find(p=>Number(p.id)===Number(id));
-}
-
-/* LANGUAGE */
-
-function applyLanguage(){
-if(!translations[language])language="en";
-
-document.documentElement.lang=language;
-document.documentElement.dir=language==="ar"?"rtl":"ltr";
-
-document.querySelectorAll("[data-i]").forEach(el=>{
-const key=el.dataset.i;
-if(t(key))el.innerHTML=t(key);
-});
-
-document.getElementById("search").place
+const defaultProducts = [
+  {
+    id:"p1",name:"Gaming Premium Tool",price:4.99,
+    category:"Gaming",emoji:"🎮",
+    description:"Premium gaming digital tool. Discover a new gaming experience."
+  },
+  {
+    id:"p2",name:"Utility Application",price:2.99,
+    category:"Apps",emoji:"📱",
+    de
