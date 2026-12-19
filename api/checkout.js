@@ -1,0 +1,104 @@
+import { randomUUID } from "node:crypto";
+import { getDb, ensureSchema } from "../lib/db.js";
+
+function jsonError(res, status, message) {
+  return res.status(status).json({ error: message });
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return jsonError(res, 405, "Method not allowed");
+  }
+
+  const privateKey = process.env.YOUCANPAY_PRIVATE_KEY;
+  const publicKey = process.env.YOUCANPAY_PUBLIC_KEY;
+  if (!privateKey || !publicKey) {
+    return jsonError(res, 503, "Payment is not configured yet");
+  }
+
+  try {
+    const cart = Array.isArray(req.body?.items) ? req.body.items : [];
+    if (!cart.length || cart.length > 30) return jsonError(res, 400, "Invalid cart");
+
+    const quantities = new Map();
+    for (const item of cart) {
+      const id = typeof item?.id === "string" ? item.id : "";
+      const quantity = Number(item?.quantity);
+      if (!id || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+        return jsonError(res, 400, "Invalid cart item");
+      }
+      quantities.set(id, (quantities.get(id) || 0) + quantity);
+    }
+
+    const ids = [...quantities.keys()];
+    const sql = getDb();
+    await ensureSchema(sql);
+    const products = await sql`
+      SELECT id, name, price_minor, currency, file_key
+      FROM products
+      WHERE id = ANY(${ids}::text[])
+        AND is_active = TRUE
+        AND file_key IS NOT NULL
+    `;
+
+    if (products.length !== ids.length) {
+      return jsonError(res, 409, "One or more products are not ready for sale");
+    }
+    if (products.some(p => p.currency !== "MAD")) {
+      return jsonError(res, 409, "Only MAD products are currently supported");
+    }
+
+    const amountMinor = products.reduce(
+      (sum, p) => sum + Number(p.price_minor) * quantities.get(p.id), 0
+    );
+    if (!Number.isSafeInteger(amountMinor) || amountMinor < 1000 || amountMinor > 100000000) {
+      return jsonError(res, 400, "Order amount is outside the supported range");
+    }
+
+    const orderId = randomUUID();
+    await sql`
+      INSERT INTO orders (id, amount_minor, currency, status)
+      VALUES (${orderId}, ${amountMinor}, 'MAD', 'pending')
+    `;
+    for (const p of products) {
+      await sql`
+        INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price_minor)
+        VALUES (${orderId}, ${p.id}, ${p.name}, ${quantities.get(p.id)}, ${p.price_minor})
+      `;
+    }
+
+    const form = new URLSearchParams({
+      amount: String(amountMinor),
+      currency: "MAD",
+      pri_key: privateKey,
+      order_id: orderId,
+      success_url: `https://enzo-engine.vercel.app/?payment=processing&order=${orderId}`,
+      error_url: `https://enzo-engine.vercel.app/?payment=failed&order=${orderId}`
+    });
+
+    const response = await fetch("https://youcanpay.com/api/tokenize", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString()
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("YouCan Pay tokenize failed:", response.status, data?.message || data?.error || "unknown");
+      await sql`UPDATE orders SET status = 'failed' WHERE id = ${orderId}`;
+      return jsonError(res, 502, "Payment provider could not start checkout");
+    }
+
+    const tokenId = data?.token?.id || data?.token;
+    if (typeof tokenId !== "string" || !tokenId) {
+      await sql`UPDATE orders SET status = 'failed' WHERE id = ${orderId}`;
+      return jsonError(res, 502, "Payment provider returned an invalid token");
+    }
+
+    await sql`UPDATE orders SET provider_token_id = ${tokenId} WHERE id = ${orderId}`;
+    return res.status(200).json({ orderId, token: tokenId, publicKey, currency: "MAD", amountMinor });
+  } catch (error) {
+    console.error("Checkout failed:", error?.message || error);
+    return jsonError(res, 500, "Could not create checkout");
+  }
+}
