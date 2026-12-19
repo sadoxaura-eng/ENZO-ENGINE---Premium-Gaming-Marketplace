@@ -500,8 +500,7 @@ tr:{home:"Ana Sayfa",market:"Mağaza",support:"Destek",cart:"Sepet",eyebrow:"YEN
 zh:{home:"首页",market:"商城",support:"支持",cart:"购物车",eyebrow:"新一代数字商店",heroText:"探索高级游戏工具、应用程序和数字产品。",explore:"探索商城 ↗",contact:"联系我们",support247:"社区支持",digital:"数字产品",premium:"高级体验",storeLabel:"探索我们的系列",marketTitle:"商城",marketDesc:"寻找你喜欢的数字产品。",sortDefault:"默认排序",sortLow:"价格从低到高",sortHigh:"价格从高到低",sortAZ:"名称 A-Z",all:"全部",apps:"应用",gaming:"游戏",tools:"工具",other:"其他",adminTitle:"管理员面板",adminDesc:"管理商城产品。",logout:"退出登录",demoNotice:"演示版：产品仅保存在此浏览器。共享商城需要服务器和数据库。",addProduct:"添加新产品",addButton:"添加产品",manageProducts:"管理产品",footerText:"高级数字游戏商城。",rights:"版权所有。",adminLogin:"管理员登录",yourCart:"购物车",total:"总计",checkout:"前往结账",checkoutNote:"仅为演示，不处理真实付款。",productDetails:"产品详情"},
 pt:{home:"Início",market:"Loja",support:"Suporte",cart:"Carrinho",eyebrow:"LOJA DIGITAL DE NOVA GERAÇÃO",heroText:"Descubra ferramentas de jogos, aplicativos e produtos digitais premium.",explore:"Explorar loja ↗",contact:"Fale conosco",support247:"Suporte da comunidade",digital:"Produtos digitais",premium:"Experiência premium",storeLabel:"DESCUBRA NOSSA COLEÇÃO",marketTitle:"Loja",marketDesc:"Encontre seu próximo produto digital favorito.",sortDefault:"Ordenação padrão",sortLow:"Preço: menor para maior",sortHigh:"Preço: maior para menor",sortAZ:"Nome: A a Z",all:"Todos",apps:"Aplicativos",gaming:"Jogos",tools:"Ferramentas",other:"Outros",adminTitle:"Painel administrativo",adminDesc:"Gerencie os produtos da loja.",logout:"Sair",demoNotice:"Demonstração: produtos salvos apenas neste navegador. Uma loja compartilhada exige servidor e banco de dados.",addProduct:"Adicionar produto",addButton:"Adicionar produto",manageProducts:"Gerenciar produtos",footerText:"Loja digital premium de jogos.",rights:"Todos os direitos reservados.",adminLogin:"Login do admin",yourCart:"Seu carrinho",total:"Total",checkout:"Finalizar compra",checkoutNote:"Apenas demonstração. Nenhum pagamento real.",productDetails:"Detalhes do produto"}
 };
-const rates={USD:1,EUR:.92,GBP:.79,MAD:10,SAR:3.75,AED:3.67,TRY:32,INR:83,CAD:1.36,AUD:1.5,JPY:150,CNY:7.2};
-const symbols={USD:"$",EUR:"€",GBP:"£",MAD:"DH",SAR:"SAR",AED:"AED",TRY:"₺",INR:"₹",CAD:"C$",AUD:"A$",JPY:"¥",CNY:"¥"};
+
 let currentCategory="All";
 let adminUnlocked=false;
 let toastTimer=null;
@@ -520,7 +519,7 @@ $("newName").placeholder=language==="ar"?"اسم المنتج":"Product name";
 $("newPrice").placeholder=language==="ar"?"السعر بالدولار":"Price (USD)";
 $("newEmoji").placeholder=language==="ar"?"رمز المنتج":"Product emoji";
 $("newDescription").placeholder=language==="ar"?"وصف المنتج":"Product description";
-document.querySelectorAll(".category-btn").forEach(btn=>{const k=btn.dataset.cat.toLowerCase();btn.textContent=tr(k)});
+document.querySelectorAll(".category-btn").forEach(btn=>{const k=btn.dataset.i||"";btn.textContent=tr(k)});
 renderProducts();renderCart();if(adminUnlocked)renderAdmin();
 }
 function setLanguage(v){language=translations[v]?v:"en";save(STORAGE.language,language);applyLanguage()}
