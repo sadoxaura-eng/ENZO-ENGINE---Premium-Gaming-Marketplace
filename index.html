@@ -501,9 +501,6 @@ zh:{home:"首页",market:"商城",support:"支持",cart:"购物车",eyebrow:"新
 pt:{home:"Início",market:"Loja",support:"Suporte",cart:"Carrinho",eyebrow:"LOJA DIGITAL DE NOVA GERAÇÃO",heroText:"Descubra ferramentas de jogos, aplicativos e produtos digitais premium.",explore:"Explorar loja ↗",contact:"Fale conosco",support247:"Suporte da comunidade",digital:"Produtos digitais",premium:"Experiência premium",storeLabel:"DESCUBRA NOSSA COLEÇÃO",marketTitle:"Loja",marketDesc:"Encontre seu próximo produto digital favorito.",sortDefault:"Ordenação padrão",sortLow:"Preço: menor para maior",sortHigh:"Preço: maior para menor",sortAZ:"Nome: A a Z",all:"Todos",apps:"Aplicativos",gaming:"Jogos",tools:"Ferramentas",other:"Outros",adminTitle:"Painel administrativo",adminDesc:"Gerencie os produtos da loja.",logout:"Sair",demoNotice:"Demonstração: produtos salvos apenas neste navegador. Uma loja compartilhada exige servidor e banco de dados.",addProduct:"Adicionar produto",addButton:"Adicionar produto",manageProducts:"Gerenciar produtos",footerText:"Loja digital premium de jogos.",rights:"Todos os direitos reservados.",adminLogin:"Login do admin",yourCart:"Seu carrinho",total:"Total",checkout:"Finalizar compra",checkoutNote:"Apenas demonstração. Nenhum pagamento real.",productDetails:"Detalhes do produto"}
 };
 
-let currentCategory="All";
-let adminUnlocked=false;
-let toastTimer=null;
 const $=id=>document.getElementById(id);
 function tr(k){return (translations[language]&&translations[language][k])||translations.en[k]||k}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
