@@ -10,111 +10,85 @@
 
 <style>
 :root{
-  --bg:#080812;
-  --panel:#11111f;
-  --panel2:#19192b;
-  --purple:#925cff;
-  --blue:#24c8ff;
-  --text:#f5f3ff;
-  --muted:#9997b5;
-  --border:#292943;
-  --danger:#ff5277;
-  --green:#35e6a1;
-  --shadow:0 15px 50px #0007;
+--bg:#080812;--panel:#11111f;--panel2:#19192b;
+--purple:#925cff;--blue:#24c8ff;--text:#f5f3ff;
+--muted:#9997b5;--border:#292943;--danger:#ff5277;
+--green:#35e6a1;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-  min-height:100vh;
-  overflow-x:hidden;
+background:var(--bg);color:var(--text);
+font-family:Arial,Helvetica,sans-serif;
+min-height:100vh;overflow-x:hidden
 }
 body:before{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:-1;
-  background:
-    radial-gradient(circle at 15% 10%,#652cff20,transparent 35%),
-    radial-gradient(circle at 90% 35%,#00c8ff15,transparent 35%);
+content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(circle at 15% 10%,#652cff20,transparent 35%),
+radial-gradient(circle at 90% 35%,#00c8ff15,transparent 35%)
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
-button:focus-visible,input:focus-visible,select:focus-visible{
-  outline:2px solid var(--blue);
-  outline-offset:3px;
-}
 #intro{
-  position:fixed;
-  inset:0;
-  z-index:9999;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  background:#080812;
-  transition:opacity .7s,visibility .7s;
+position:fixed;inset:0;z-index:9999;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;
+background:#080812;
+animation:removeIntro .7s ease 2.5s forwards;
+pointer-events:none
 }
-#intro.hide{opacity:0;visibility:hidden}
+@keyframes removeIntro{
+to{opacity:0;visibility:hidden;display:none}
+}
 .intro-logo{
-  font-size:clamp(35px,9vw,75px);
-  font-weight:1000;
-  letter-spacing:5px;
-  background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
-  background-size:200%;
-  color:transparent;
-  background-clip:text;
-  animation:shine 2s linear infinite,pulse 1.5s infinite;
+font-size:clamp(35px,9vw,75px);font-weight:1000;
+letter-spacing:5px;
+background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
+background-size:200%;color:transparent;background-clip:text;
+animation:shine 2s linear infinite,pulse 1.5s infinite
 }
 .intro-sub{color:var(--muted);letter-spacing:5px;margin-top:12px}
-.loader{
-  width:190px;height:4px;background:#24243b;
-  border-radius:20px;margin-top:35px;overflow:hidden;
-}
+.loader{width:190px;height:4px;background:#24243b;border-radius:20px;margin-top:35px;overflow:hidden}
 .loader span{
-  display:block;width:40%;height:100%;
-  background:linear-gradient(90deg,var(--blue),var(--purple));
-  animation:loading 1.5s ease-in-out infinite;
+display:block;width:40%;height:100%;
+background:linear-gradient(90deg,var(--blue),var(--purple));
+animation:loading 1.5s ease-in-out infinite
 }
 @keyframes loading{0%{transform:translateX(-120%)}100%{transform:translateX(350%)}}
 @keyframes shine{to{background-position:200%}}
 @keyframes pulse{50%{filter:drop-shadow(0 0 20px #925cff)}}
 
 header{
-  position:sticky;top:0;z-index:100;
-  background:#080812eF;
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--border);
+position:sticky;top:0;z-index:100;
+background:#080812ed;backdrop-filter:blur(18px);
+border-bottom:1px solid var(--border)
 }
 .nav{
-  max-width:1250px;margin:auto;padding:15px 22px;
-  display:flex;align-items:center;justify-content:space-between;gap:15px;
+max-width:1250px;margin:auto;padding:15px 22px;
+display:flex;align-items:center;justify-content:space-between;gap:15px
 }
 .brand{
-  font-size:22px;font-weight:1000;letter-spacing:2px;
-  background:linear-gradient(90deg,var(--blue),var(--purple));
-  color:transparent;background-clip:text;white-space:nowrap;
+font-size:22px;font-weight:1000;letter-spacing:2px;
+background:linear-gradient(90deg,var(--blue),var(--purple));
+color:transparent;background-clip:text;white-space:nowrap
 }
 .navlinks{display:flex;align-items:center;gap:25px}
 .navlinks a{font-size:13px;color:var(--muted);transition:.2s}
 .navlinks a:hover{color:var(--blue)}
 .nav-actions{display:flex;align-items:center;gap:9px}
 select,.field,input,textarea{
-  background:var(--panel2);color:var(--text);
-  border:1px solid var(--border);border-radius:10px;
-  padding:11px 12px;min-width:0;
+background:var(--panel2);color:var(--text);
+border:1px solid var(--border);border-radius:10px;
+padding:11px 12px;min-width:0
 }
 select option{background:var(--panel)}
 .btn{
-  border:0;border-radius:10px;padding:11px 17px;
-  font-weight:bold;color:white;
-  background:linear-gradient(110deg,#7040d8,#397de9);
-  transition:.25s;display:inline-flex;align-items:center;
-  justify-content:center;gap:7px;
+border:0;border-radius:10px;padding:11px 17px;
+font-weight:bold;color:white;
+background:linear-gradient(110deg,#7040d8,#397de9);
+transition:.25s;display:inline-flex;align-items:center;
+justify-content:center;gap:7px
 }
 .btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
 .btn.secondary{background:var(--panel2);border:1px solid var(--border)}
@@ -122,430 +96,340 @@ select option{background:var(--panel)}
 .btn.small{padding:8px 12px;font-size:12px}
 .cart-button{position:relative}
 .cart-count{
-  position:absolute;top:-8px;right:-7px;
-  background:var(--danger);color:white;
-  border-radius:50%;min-width:19px;height:19px;
-  display:grid;place-items:center;font-size:11px;
+position:absolute;top:-8px;right:-7px;background:var(--danger);
+color:white;border-radius:50%;min-width:19px;height:19px;
+display:grid;place-items:center;font-size:11px
 }
 main{max-width:1250px;margin:auto;padding:0 22px}
 .hero{
-  min-height:440px;display:flex;align-items:center;
-  position:relative;overflow:hidden;
-  padding:65px 5px;
+min-height:440px;display:flex;align-items:center;
+position:relative;overflow:hidden;padding:65px 5px
 }
 .hero:after{
-  content:"";position:absolute;width:350px;height:350px;
-  right:5%;top:50px;border-radius:50%;
-  border:1px solid #925cff50;
-  box-shadow:0 0 80px #925cff25,inset 0 0 80px #24c8ff15;
-  animation:rotate 18s linear infinite;
+content:"";position:absolute;width:350px;height:350px;
+right:5%;top:50px;border-radius:50%;
+border:1px solid #925cff50;
+box-shadow:0 0 80px #925cff25,inset 0 0 80px #24c8ff15;
+animation:rotate 18s linear infinite
 }
 .hero:before{
-  content:"";position:absolute;width:230px;height:230px;
-  right:calc(5% + 60px);top:110px;border-radius:50%;
-  border:1px dashed #24c8ff70;
-  animation:rotate 12s linear infinite reverse;
+content:"";position:absolute;width:230px;height:230px;
+right:calc(5% + 60px);top:110px;border-radius:50%;
+border:1px dashed #24c8ff70;
+animation:rotate 12s linear infinite reverse
 }
 @keyframes rotate{to{transform:rotate(360deg)}}
 .hero-content{position:relative;z-index:2;max-width:650px}
-.eyebrow{
-  color:var(--blue);font-size:12px;letter-spacing:4px;
-  font-weight:bold;margin-bottom:18px;
-}
-.hero h1{
-  font-size:clamp(42px,7vw,76px);
-  line-height:1.05;font-weight:1000;
-  letter-spacing:-2px;margin-bottom:20px;
-}
+.eyebrow{color:var(--blue);font-size:12px;letter-spacing:4px;font-weight:bold;margin-bottom:18px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:1.05;font-weight:1000;letter-spacing:-2px;margin-bottom:20px}
 .gradient-text{
-  background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
-  color:transparent;background-clip:text;
+background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
+color:transparent;background-clip:text
 }
 .hero p{color:var(--muted);line-height:1.8;max-width:520px;margin-bottom:25px}
 .hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:15px;margin:10px 0 75px;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:10px 0 75px}
 .stat{
-  background:linear-gradient(145deg,#17172a,#10101c);
-  border:1px solid var(--border);border-radius:15px;
-  padding:22px;text-align:center;
+background:linear-gradient(145deg,#17172a,#10101c);
+border:1px solid var(--border);border-radius:15px;padding:22px;text-align:center
 }
 .stat strong{display:block;font-size:27px;color:var(--blue);margin-bottom:7px}
 .stat span{font-size:12px;color:var(--muted)}
 .section{padding:35px 0 65px}
 .section-heading{
-  display:flex;justify-content:space-between;
-  align-items:end;gap:15px;margin-bottom:25px;flex-wrap:wrap;
+display:flex;justify-content:space-between;align-items:end;
+gap:15px;margin-bottom:25px;flex-wrap:wrap
 }
 .section-heading h2{font-size:30px}
 .section-heading p{color:var(--muted);font-size:13px;margin-top:7px}
-.toolbar{
-  display:grid;grid-template-columns:minmax(180px,1fr) 150px 170px;
-  gap:12px;margin-bottom:18px;
-}
-.search-wrap{position:relative}
+.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 150px 170px;gap:12px;margin-bottom:18px}
 .search-wrap input{width:100%;height:45px}
 .categories{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 25px}
 .category-btn{
-  background:var(--panel);border:1px solid var(--border);
-  color:var(--muted);padding:9px 16px;border-radius:30px;
-  font-size:12px;transition:.2s;
+background:var(--panel);border:1px solid var(--border);
+color:var(--muted);padding:9px 16px;border-radius:30px;font-size:12px;transition:.2s
 }
 .category-btn.active,.category-btn:hover{
-  color:white;border-color:var(--purple);
-  background:#7040d82b;
+color:white;border-color:var(--purple);background:#7040d82b
 }
-.products{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;
-}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .product{
-  background:linear-gradient(145deg,#17172a,#10101b);
-  border:1px solid var(--border);border-radius:16px;
-  overflow:hidden;transition:.3s;min-width:0;
+background:linear-gradient(145deg,#17172a,#10101b);
+border:1px solid var(--border);border-radius:16px;overflow:hidden;
+transition:.3s;min-width:0
 }
-.product:hover{
-  transform:translateY(-6px);
-  border-color:#925cff99;box-shadow:0 12px 35px #652cff20;
-}
+.product:hover{transform:translateY(-6px);border-color:#925cff99;box-shadow:0 12px 35px #652cff20}
 .product-art{
-  height:155px;display:grid;place-items:center;
-  background:
-    radial-gradient(circle at 50% 50%,#7040d855,transparent 65%),
-    linear-gradient(140deg,#1b1b32,#10101d);
-  font-size:65px;position:relative;
-}
-.product-art:after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(transparent,#08081255);
+height:155px;display:grid;place-items:center;
+background:radial-gradient(circle at 50% 50%,#7040d855,transparent 65%),linear-gradient(140deg,#1b1b32,#10101d);
+font-size:65px;position:relative
 }
 .product-body{padding:16px}
-.product-category{
-  font-size:10px;color:var(--blue);
-  text-transform:uppercase;letter-spacing:2px;
-}
+.product-category{font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:2px}
 .product h3{font-size:16px;margin:9px 0}
-.product-desc{
-  font-size:12px;color:var(--muted);
-  line-height:1.6;min-height:38px;
-}
-.product-bottom{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:7px;margin-top:17px;
-}
+.product-desc{font-size:12px;color:var(--muted);line-height:1.6;min-height:38px}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:17px}
 .price{font-weight:bold;color:var(--green);font-size:17px}
 .product-actions{display:flex;gap:7px;margin-top:13px}
 .product-actions button{flex:1}
 .empty{
-  grid-column:1/-1;text-align:center;
-  color:var(--muted);padding:60px 15px;
-  border:1px dashed var(--border);border-radius:15px;
+grid-column:1/-1;text-align:center;color:var(--muted);
+padding:60px 15px;border:1px dashed var(--border);border-radius:15px
 }
 .notice{
-  border:1px solid #24c8ff44;background:#24c8ff0c;
-  border-radius:12px;padding:15px;color:var(--muted);
-  font-size:12px;line-height:1.7;margin-bottom:20px;
+border:1px solid #24c8ff44;background:#24c8ff0c;
+border-radius:12px;padding:15px;color:var(--muted);
+font-size:12px;line-height:1.7;margin-bottom:20px
 }
 #adminPanel{display:none}
 .admin-box{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:16px;padding:22px;margin-bottom:20px;
+background:var(--panel);border:1px solid var(--border);
+border-radius:16px;padding:22px;margin-bottom:20px
 }
-.admin-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;margin-top:18px;
-}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .admin-grid input,.admin-grid select,.admin-grid textarea{width:100%}
 .admin-grid textarea{grid-column:1/-1;min-height:90px;resize:vertical}
 .admin-products{display:grid;gap:10px}
 .admin-item{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;padding:13px;background:var(--panel2);
-  border-radius:10px;border:1px solid var(--border);
+display:flex;justify-content:space-between;align-items:center;
+gap:12px;padding:13px;background:var(--panel2);
+border-radius:10px;border:1px solid var(--border)
 }
 .admin-item small{color:var(--muted)}
-footer{
-  border-top:1px solid var(--border);
-  padding:35px 22px;margin-top:30px;
-  background:#0b0b16;
-}
+footer{border-top:1px solid var(--border);padding:35px 22px;margin-top:30px;background:#0b0b16}
 .footer-inner{
-  max-width:1250px;margin:auto;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:20px;flex-wrap:wrap;
+max-width:1250px;margin:auto;display:flex;
+justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap
 }
 .footer-inner p{font-size:12px;color:var(--muted);line-height:1.8}
 .footer-links{display:flex;gap:12px;flex-wrap:wrap}
 .footer-links a{font-size:12px;color:var(--blue)}
 .modal{
-  position:fixed;inset:0;z-index:500;
-  display:none;align-items:center;justify-content:center;
-  padding:15px;background:#000b;backdrop-filter:blur(7px);
+position:fixed;inset:0;z-index:500;display:none;
+align-items:center;justify-content:center;padding:15px;
+background:#000b;backdrop-filter:blur(7px)
 }
 .modal.show{display:flex}
 .modal-content{
-  width:min(520px,100%);max-height:90vh;overflow:auto;
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:18px;padding:23px;box-shadow:var(--shadow);
-  animation:modalIn .25s ease;
+width:min(520px,100%);max-height:90vh;overflow:auto;
+background:var(--panel);border:1px solid var(--border);
+border-radius:18px;padding:23px;box-shadow:0 15px 50px #0007
 }
-@keyframes modalIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-.modal-head{
-  display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:20px;
-}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .close{
-  background:var(--panel2);border:1px solid var(--border);
-  color:white;border-radius:8px;width:35px;height:35px;font-size:20px;
+background:var(--panel2);border:1px solid var(--border);
+color:white;border-radius:8px;width:35px;height:35px;font-size:20px
 }
 .cart-list{display:grid;gap:12px}
-.cart-row{
-  display:flex;align-items:center;gap:12px;
-  padding:12px;background:var(--panel2);border-radius:10px;
-}
+.cart-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--panel2);border-radius:10px}
 .cart-row .emoji{font-size:30px}
 .cart-row .info{flex:1;min-width:0}
 .cart-row small{display:block;color:var(--muted);margin-top:5px}
 .cart-total{
-  border-top:1px solid var(--border);
-  padding-top:17px;margin-top:17px;
-  display:flex;justify-content:space-between;font-size:19px;
+border-top:1px solid var(--border);padding-top:17px;margin-top:17px;
+display:flex;justify-content:space-between;font-size:19px
 }
 .detail-emoji{
-  height:150px;display:grid;place-items:center;
-  background:var(--panel2);border-radius:12px;font-size:75px;
-  margin-bottom:17px;
+height:150px;display:grid;place-items:center;
+background:var(--panel2);border-radius:12px;font-size:75px;margin-bottom:17px
 }
 .toast{
-  position:fixed;bottom:25px;left:50%;
-  transform:translate(-50%,100px);
-  background:#202038;border:1px solid var(--border);
-  color:white;padding:13px 20px;border-radius:10px;
-  z-index:99999;transition:.3s;box-shadow:var(--shadow);
-  max-width:90%;text-align:center;font-size:13px;
+position:fixed;bottom:25px;left:50%;transform:translate(-50%,100px);
+background:#202038;border:1px solid var(--border);color:white;
+padding:13px 20px;border-radius:10px;z-index:99999;
+transition:.3s;box-shadow:0 15px 50px #0007;max-width:90%;text-align:center;font-size:13px
 }
 .toast.show{transform:translate(-50%,0)}
-.hidden{display:none!important}
 [dir="rtl"] .hero:after{right:auto;left:5%}
 [dir="rtl"] .hero:before{right:auto;left:calc(5% + 60px)}
 [dir="rtl"] .cart-count{right:auto;left:-7px}
-[dir="rtl"] .product-bottom{direction:rtl}
-@media(max-width:950px){
-  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .hero:after{opacity:.45}
-}
+@media(max-width:950px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.hero:after{opacity:.45}}
 @media(max-width:680px){
-  .nav{padding:12px 14px;flex-wrap:wrap}
-  .brand{font-size:18px}
-  .navlinks{order:3;width:100%;justify-content:center;gap:22px}
-  .nav-actions{margin-left:auto}
-  .nav-actions select{max-width:105px;padding:9px 5px;font-size:11px}
-  .nav-actions .btn{padding:9px 11px}
-  main{padding:0 14px}
-  .hero{min-height:390px;padding:50px 0}
-  .hero:after{width:220px;height:220px;right:-100px;top:80px}
-  .hero:before{display:none}
-  .hero h1{font-size:45px}
-  .stats{gap:8px;margin-bottom:45px}
-  .stat{padding:15px 5px}
-  .stat strong{font-size:21px}
-  .stat span{font-size:10px}
-  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-  .product-art{height:125px;font-size:52px}
-  .product-body{padding:12px}
-  .product h3{font-size:14px}
-  .product-desc{font-size:11px}
-  .product-actions{flex-direction:column}
-  .toolbar{grid-template-columns:1fr 1fr}
-  .toolbar .search-wrap{grid-column:1/-1}
-  .admin-grid{grid-template-columns:1fr}
-  .admin-grid textarea{grid-column:auto}
-  .section-heading h2{font-size:25px}
+.nav{padding:12px 14px;flex-wrap:wrap}
+.brand{font-size:18px}
+.navlinks{order:3;width:100%;justify-content:center;gap:22px}
+.nav-actions{margin-left:auto}
+.nav-actions select{max-width:105px;padding:9px 5px;font-size:11px}
+.nav-actions .btn{padding:9px 11px}
+main{padding:0 14px}
+.hero{min-height:390px;padding:50px 0}
+.hero:after{width:220px;height:220px;right:-100px;top:80px}
+.hero:before{display:none}
+.hero h1{font-size:45px}
+.stats{gap:8px;margin-bottom:45px}
+.stat{padding:15px 5px}
+.stat strong{font-size:21px}
+.stat span{font-size:10px}
+.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product-art{height:125px;font-size:52px}
+.product-body{padding:12px}
+.product h3{font-size:14px}
+.product-desc{font-size:11px}
+.product-actions{flex-direction:column}
+.toolbar{grid-template-columns:1fr 1fr}
+.toolbar .search-wrap{grid-column:1/-1}
+.admin-grid{grid-template-columns:1fr}
+.admin-grid textarea{grid-column:auto}
+.section-heading h2{font-size:25px}
 }
-@media(max-width:370px){
-  .products{grid-template-columns:1fr}
-  .navlinks{gap:12px}
-}
+@media(max-width:370px){.products{grid-template-columns:1fr}.navlinks{gap:12px}}
 </style>
 </head>
 
 <body>
 
 <div id="intro">
-  <div class="intro-logo">ENZO ENGINE</div>
-  <div class="intro-sub">PREMIUM MARKETPLACE</div>
-  <div class="loader"><span></span></div>
+<div class="intro-logo">ENZO ENGINE</div>
+<div class="intro-sub">PREMIUM MARKETPLACE</div>
+<div class="loader"><span></span></div>
 </div>
 
 <header>
-  <nav class="nav">
-    <a class="brand" href="#home">ENZO ENGINE</a>
-
-    <div class="navlinks">
-      <a href="#home" data-i="home">Home</a>
-      <a href="#marketplace" data-i="market">Marketplace</a>
-      <a href="#support" data-i="support">Support</a>
-    </div>
-
-    <div class="nav-actions">
-      <select id="language" aria-label="Language">
-        <option value="en">English</option>
-        <option value="ar">العربية</option>
-        <option value="fr">Français</option>
-        <option value="es">Español</option>
-        <option value="hi">हिन्दी</option>
-        <option value="tr">Türkçe</option>
-        <option value="zh">中文</option>
-        <option value="pt">Português</option>
-      </select>
-      <button class="btn cart-button" onclick="openCart()">
-        🛒 <span data-i="cart">Cart</span>
-        <span class="cart-count" id="cartCount">0</span>
-      </button>
-    </div>
-  </nav>
+<nav class="nav">
+<a class="brand" href="#home">ENZO ENGINE</a>
+<div class="navlinks">
+<a href="#home" data-i="home">Home</a>
+<a href="#marketplace" data-i="market">Marketplace</a>
+<a href="#support" data-i="support">Support</a>
+</div>
+<div class="nav-actions">
+<select id="language" aria-label="Language">
+<option value="en">English</option>
+<option value="ar">العربية</option>
+<option value="fr">Français</option>
+<option value="es">Español</option>
+<option value="hi">हिन्दी</option>
+<option value="tr">Türkçe</option>
+<option value="zh">中文</option>
+<option value="pt">Português</option>
+</select>
+<button class="btn cart-button" onclick="openCart()">🛒 <span data-i="cart">Cart</span><span class="cart-count" id="cartCount">0</span></button>
+</div>
+</nav>
 </header>
 
 <main>
-  <section class="hero" id="home">
-    <div class="hero-content">
-      <div class="eyebrow" data-i="eyebrow">NEXT GENERATION DIGITAL STORE</div>
-      <h1>LEVEL UP<br><span class="gradient-text">YOUR GAME.</span></h1>
-      <p data-i="heroText">Discover premium gaming tools, applications and digital products. Your next level starts here.</p>
-      <div class="hero-buttons">
-        <a href="#marketplace" class="btn" data-i="explore">Explore Marketplace ↗</a>
-        <a href="https://t.me/enzosaad" target="_blank" rel="noopener" class="btn secondary" data-i="contact">Contact Us</a>
-      </div>
-    </div>
-  </section>
+<section class="hero" id="home">
+<div class="hero-content">
+<div class="eyebrow" data-i="eyebrow">NEXT GENERATION DIGITAL STORE</div>
+<h1>LEVEL UP<br><span class="gradient-text">YOUR GAME.</span></h1>
+<p data-i="heroText">Discover premium gaming tools, applications and digital products. Your next level starts here.</p>
+<div class="hero-buttons">
+<a href="#marketplace" class="btn" data-i="explore">Explore Marketplace ↗</a>
+<a href="https://t.me/enzosaad" target="_blank" rel="noopener" class="btn secondary" data-i="contact">Contact Us</a>
+</div>
+</div>
+</section>
 
-  <section class="stats">
-    <div class="stat"><strong>24/7</strong><span data-i="support247">Community Support</span></div>
-    <div class="stat"><strong>100%</strong><span data-i="digital">Digital Products</span></div>
-    <div class="stat"><strong>ENZO</strong><span data-i="premium">Premium Experience</span></div>
-  </section>
+<section class="stats">
+<div class="stat"><strong>24/7</strong><span data-i="support247">Community Support</span></div>
+<div class="stat"><strong>100%</strong><span data-i="digital">Digital Products</span></div>
+<div class="stat"><strong>ENZO</strong><span data-i="premium">Premium Experience</span></div>
+</section>
 
-  <section class="section" id="marketplace">
-    <div class="section-heading">
-      <div>
-        <div class="eyebrow" data-i="storeLabel">DISCOVER OUR COLLECTION</div>
-        <h2 data-i="marketTitle">Marketplace</h2>
-        <p data-i="marketDesc">Find your next favorite digital product.</p>
-      </div>
-      <span style="color:var(--muted);font-size:12px" id="productCount"></span>
-    </div>
+<section class="section" id="marketplace">
+<div class="section-heading">
+<div>
+<div class="eyebrow" data-i="storeLabel">DISCOVER OUR COLLECTION</div>
+<h2 data-i="marketTitle">Marketplace</h2>
+<p data-i="marketDesc">Find your next favorite digital product.</p>
+</div>
+<span style="color:var(--muted);font-size:12px" id="productCount"></span>
+</div>
 
-    <div class="toolbar">
-      <div class="search-wrap">
-        <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
-      </div>
-      <select id="currency" onchange="renderProducts();renderCart()">
-        <option value="USD">USD ($)</option>
-        <option value="EUR">EUR (€)</option>
-        <option value="MAD">MAD (DH)</option>
-        <option value="GBP">GBP (£)</option>
-        <option value="INR">INR (₹)</option>
-        <option value="TRY">TRY (₺)</option>
-      </select>
-      <select id="sort" onchange="renderProducts()">
-        <option value="default" data-i="sortDefault">Default sorting</option>
-        <option value="low" data-i="sortLow">Price: Low to High</option>
-        <option value="high" data-i="sortHigh">Price: High to Low</option>
-        <option value="az" data-i="sortAZ">Name: A to Z</option>
-      </select>
-    </div>
+<div class="toolbar">
+<div class="search-wrap"><input id="search" type="search" placeholder="Search products..." oninput="renderProducts()"></div>
+<select id="currency" onchange="renderProducts();renderCart()">
+<option value="USD">USD ($)</option>
+<option value="EUR">EUR (€)</option>
+<option value="MAD">MAD (DH)</option>
+<option value="GBP">GBP (£)</option>
+<option value="INR">INR (₹)</option>
+<option value="TRY">TRY (₺)</option>
+</select>
+<select id="sort" onchange="renderProducts()">
+<option value="default" data-i="sortDefault">Default sorting</option>
+<option value="low" data-i="sortLow">Price: Low to High</option>
+<option value="high" data-i="sortHigh">Price: High to Low</option>
+<option value="az" data-i="sortAZ">Name: A to Z</option>
+</select>
+</div>
 
-    <div class="categories" id="categories">
-      <button class="category-btn active" data-cat="All" data-i="all" onclick="setCategory('All',this)">All</button>
-      <button class="category-btn" data-cat="Apps" data-i="apps" onclick="setCategory('Apps',this)">Apps</button>
-      <button class="category-btn" data-cat="Gaming" data-i="gaming" onclick="setCategory('Gaming',this)">Gaming</button>
-      <button class="category-btn" data-cat="Tools" data-i="tools" onclick="setCategory('Tools',this)">Tools</button>
-      <button class="category-btn" data-cat="Other" data-i="other" onclick="setCategory('Other',this)">Other</button>
-    </div>
+<div class="categories">
+<button class="category-btn active" data-i="all" onclick="setCategory('All',this)">All</button>
+<button class="category-btn" data-i="apps" onclick="setCategory('Apps',this)">Apps</button>
+<button class="category-btn" data-i="gaming" onclick="setCategory('Gaming',this)">Gaming</button>
+<button class="category-btn" data-i="tools" onclick="setCategory('Tools',this)">Tools</button>
+<button class="category-btn" data-i="other" onclick="setCategory('Other',this)">Other</button>
+</div>
+<div class="products" id="products"></div>
+</section>
 
-    <div class="products" id="products"></div>
-  </section>
+<section class="section" id="adminPanel">
+<div class="section-heading">
+<div>
+<div class="eyebrow">ENZO ENGINE CONTROL CENTER</div>
+<h2 data-i="adminTitle">Admin Dashboard</h2>
+<p data-i="adminDesc">Manage your marketplace products.</p>
+</div>
+<button class="btn danger small" onclick="logoutAdmin()" data-i="logout">Logout</button>
+</div>
+<div class="notice" data-i="demoNotice">Demo dashboard: products are saved in this browser only. A real shared marketplace requires a backend and database.</div>
 
-  <section class="section" id="adminPanel">
-    <div class="section-heading">
-      <div>
-        <div class="eyebrow">ENZO ENGINE CONTROL CENTER</div>
-        <h2 data-i="adminTitle">Admin Dashboard</h2>
-        <p data-i="adminDesc">Manage your marketplace products.</p>
-      </div>
-      <button class="btn danger small" onclick="logoutAdmin()" data-i="logout">Logout</button>
-    </div>
+<div class="admin-box">
+<h3 data-i="addProduct">➕ Add New Product</h3>
+<div class="admin-grid">
+<input id="newName" placeholder="Product name">
+<input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (USD)">
+<select id="newCategory">
+<option value="Apps" data-i="apps">Apps</option>
+<option value="Gaming" data-i="gaming">Gaming</option>
+<option value="Tools" data-i="tools">Tools</option>
+<option value="Other" data-i="other">Other</option>
+</select>
+<input id="newEmoji" maxlength="8" placeholder="Product emoji">
+<textarea id="newDescription" placeholder="Product description"></textarea>
+</div>
+<button class="btn" style="margin-top:14px" onclick="addProduct()" data-i="addButton">Add Product</button>
+</div>
 
-    <div class="notice" data-i="demoNotice">
-      Demo dashboard: products are saved in this browser only. A real shared marketplace requires a backend and database.
-    </div>
-
-    <div class="admin-box">
-      <h3 data-i="addProduct">➕ Add New Product</h3>
-      <div class="admin-grid">
-        <input id="newName" placeholder="Product name">
-        <input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (USD)">
-        <select id="newCategory">
-          <option value="Apps" data-i="apps">Apps</option>
-          <option value="Gaming" data-i="gaming">Gaming</option>
-          <option value="Tools" data-i="tools">Tools</option>
-          <option value="Other" data-i="other">Other</option>
-        </select>
-        <input id="newEmoji" maxlength="8" placeholder="Product emoji (e.g. 🎮)">
-        <textarea id="newDescription" placeholder="Product description"></textarea>
-      </div>
-      <button class="btn" style="margin-top:14px" onclick="addProduct()" data-i="addButton">Add Product</button>
-    </div>
-
-    <div class="admin-box">
-      <h3 data-i="manageProducts">Manage Products</h3>
-      <div class="admin-products" id="adminProducts" style="margin-top:15px"></div>
-    </div>
-  </section>
+<div class="admin-box">
+<h3 data-i="manageProducts">Manage Products</h3>
+<div class="admin-products" id="adminProducts" style="margin-top:15px"></div>
+</div>
+</section>
 </main>
 
 <footer id="support">
-  <div class="footer-inner">
-    <div>
-      <a class="brand" href="#home">ENZO ENGINE</a>
-      <p data-i="footerText">Premium digital gaming marketplace.</p>
-      <p>© <span id="year"></span> ENZO ENGINE. <span data-i="rights">All rights reserved.</span></p>
-    </div>
-    <div class="footer-links">
-      <a href="https://t.me/enzosaad" target="_blank" rel="noopener">Telegram Support</a>
-      <a href="https://t.me/enzoengine" target="_blank" rel="noopener">Official Channel</a>
-      <button class="btn secondary small" onclick="adminLogin()" data-i="adminLogin">Admin Login</button>
-    </div>
-  </div>
+<div class="footer-inner">
+<div>
+<a class="brand" href="#home">ENZO ENGINE</a>
+<p data-i="footerText">Premium digital gaming marketplace.</p>
+<p>© <span id="year"></span> ENZO ENGINE. <span data-i="rights">All rights reserved.</span></p>
+</div>
+<div class="footer-links">
+<a href="https://t.me/enzosaad" target="_blank" rel="noopener">Telegram Support</a>
+<a href="https://t.me/enzoengine" target="_blank" rel="noopener">Official Channel</a>
+<button class="btn secondary small" onclick="adminLogin()" data-i="adminLogin">Admin Login</button>
+</div>
+</div>
 </footer>
 
-<!-- CART MODAL -->
 <div class="modal" id="cartModal" onclick="outsideClose(event,'cartModal')">
-  <div class="modal-content">
-    <div class="modal-head">
-      <h2 data-i="yourCart">Your Cart</h2>
-      <button class="close" onclick="closeModal('cartModal')">×</button>
-    </div>
-    <div class="cart-list" id="cartList"></div>
-    <div class="cart-total">
-      <span data-i="total">Total</span>
-      <strong id="cartTotal">$0.00</strong>
-    </div>
-    <button class="btn" style="width:100%;margin-top:18px" onclick="checkout()" data-i="checkout">Proceed to Checkout</button>
-    <p style="font-size:11px;color:var(--muted);margin-top:12px" data-i="checkoutNote">Demo checkout only. No real payment is processed.</p>
-  </div>
+<div class="modal-content">
+<div class="modal-head"><h2 data-i="yourCart">Your Cart</h2><button class="close" onclick="closeModal('cartModal')">×</button></div>
+<div class="cart-list" id="cartList"></div>
+<div class="cart-total"><span data-i="total">Total</span><strong id="cartTotal">$0.00</strong></div>
+<button class="btn" style="width:100%;margin-top:18px" onclick="checkout()" data-i="checkout">Proceed to Checkout</button>
+<p style="font-size:11px;color:var(--muted);margin-top:12px" data-i="checkoutNote">Demo checkout only. No real payment is processed.</p>
+</div>
 </div>
 
-<!-- PRODUCT DETAILS -->
 <div class="modal" id="detailModal" onclick="outsideClose(event,'detailModal')">
-  <div class="modal-content">
-    <div class="modal-head">
-      <h2 data-i="productDetails">Product Details</h2>
-      <button class="close" onclick="closeModal('detailModal')">×</button>
-    </div>
-    <div id="detailContent"></div>
-  </div>
+<div class="modal-content">
+<div class="modal-head"><h2 data-i="productDetails">Product Details</h2><button class="close" onclick="closeModal('detailModal')">×</button></div>
+<div id="detailContent"></div>
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -553,23 +437,58 @@ footer{
 <script>
 "use strict";
 
-/* =========================
-   STORAGE AND DEFAULT DATA
-========================= */
-
-const STORAGE = {
-  products:"enzo_engine_products_v3",
-  cart:"enzo_engine_cart_v3",
-  language:"enzo_engine_language_v3"
+const STORAGE={
+products:"enzo_engine_products_v4",
+cart:"enzo_engine_cart_v4",
+language:"enzo_engine_language_v4"
 };
 
-const defaultProducts = [
-  {
-    id:"p1",name:"Gaming Premium Tool",price:4.99,
-    category:"Gaming",emoji:"🎮",
-    description:"Premium gaming digital tool. Discover a new gaming experience."
-  },
-  {
-    id:"p2",name:"Utility Application",price:2.99,
-    category:"Apps",emoji:"📱",
-    de
+const defaultProducts=[
+{id:"p1",name:"Gaming Premium Tool",price:4.99,category:"Gaming",emoji:"🎮",description:"Premium gaming digital tool. Discover a new gaming experience."},
+{id:"p2",name:"Utility Application",price:2.99,category:"Apps",emoji:"📱",description:"Useful digital application for your everyday needs."},
+{id:"p3",name:"Performance Toolkit",price:5.99,category:"Tools",emoji:"⚡",description:"A digital toolkit designed for performance and productivity."},
+{id:"p4",name:"VIP Digital Access",price:9.99,category:"Other",emoji:"💎",description:"Premium digital access and exclusive marketplace content."}
+];
+
+function load(key,fallback){
+try{
+const value=localStorage.getItem(key);
+return value===null?fallback:JSON.parse(value);
+}catch(e){return fallback}
+}
+function save(key,value){
+try{localStorage.setItem(key,JSON.stringify(value))}
+catch(e){console.warn("Storage unavailable",e)}
+}
+
+function validProduct(p){
+return p&&typeof p.id==="string"&&typeof p.name==="string"&&
+typeof p.category==="string"&&Number.isFinite(Number(p.price))&&Number(p.price)>=0;
+}
+
+let products=load(STORAGE.products,null);
+if(!Array.isArray(products))products=defaultProducts.map(p=>({...p}));
+products=products.filter(validProduct);
+
+let cart=load(STORAGE.cart,[]);
+if(!Array.isArray(cart))cart=[];
+let language=load(STORAGE.language,"en");
+let currentCategory="All";
+let adminUnlocked=false;
+let toastTimer;
+
+const rates={USD:1,EUR:.92,MAD:10,GBP:.79,INR:83,TRY:32};
+const symbols={USD:"$",EUR:"€",MAD:"DH",GBP:"£",INR:"₹",TRY:"₺"};
+
+const translations={
+en:{
+home:"Home",market:"Marketplace",support:"Support",cart:"Cart",
+eyebrow:"NEXT GENERATION DIGITAL STORE",
+heroText:"Discover premium gaming tools, applications and digital products. Your next level starts here.",
+explore:"Explore Marketplace ↗",contact:"Contact Us",
+support247:"Community Support",digital:"Digital Products",premium:"Premium Experience",
+storeLabel:"DISCOVER OUR COLLECTION",marketTitle:"Marketplace",
+marketDesc:"Find your next favorite digital product.",search:"Search products...",
+sortDefault:"Default sorting",sortLow:"Price: Low to High",sortHigh:"Price: High to Low",
+sortAZ:"Name: A to Z",all:"All",apps:"Apps",gaming:"Gaming",tools:"Tools",other:"Other",
+view:"Details",addCart:"Add to Cart",noProducts:"No products found.",added:"Add
