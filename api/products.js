@@ -9,23 +9,20 @@ export default async function handler(req, res) {
     const sql = getDb();
     await ensureSchema(sql);
     const rows = await sql`
-      SELECT id, name, description, category, emoji,
-             price_minor, currency
+      SELECT id, product_code, name, description, category, emoji,
+             price_minor, currency, delivery_type, delivery_url
       FROM products
-      WHERE is_active = TRUE AND file_key IS NOT NULL
+      WHERE is_active = TRUE AND is_maintenance = FALSE
+        AND ((delivery_type IN ('apk','update','link') AND delivery_url IS NOT NULL)
+          OR (delivery_type = 'key' AND file_key IS NOT NULL))
       ORDER BY created_at DESC
     `;
-    return res.status(200).json({
-      products: rows.map(p => ({
-        id: p.id,
-        name: p.name,
-        description: p.description,
-        category: p.category,
-        emoji: p.emoji,
-        price: Number(p.price_minor) / 100,
-        currency: p.currency
-      }))
-    });
+    return res.status(200).json({ products: rows.map(p => ({
+      id: p.id, productCode: p.product_code, name: p.name,
+      description: p.description, category: p.category, emoji: p.emoji,
+      price: Number(p.price_minor) / 100, currency: p.currency,
+      deliveryType: p.delivery_type, deliveryUrl: p.delivery_url
+    })) });
   } catch (error) {
     console.error("Products endpoint failed:", error?.message || error);
     return res.status(503).json({ error: "Products are temporarily unavailable" });
