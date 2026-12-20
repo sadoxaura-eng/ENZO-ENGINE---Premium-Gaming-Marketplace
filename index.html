@@ -498,8 +498,7 @@ main{padding:0 14px}
 <option value="key">Paid Key</option>
 </select>
 <input id="newUrl" type="url" placeholder="HTTPS download / Telegram URL">
-<label style="color:var(--muted);font-size:13px">Key validity
-<select id="newValidity"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="15">15 days</option><option value="30">30 days</option></select></label>
+
 <textarea id="newKeys" placeholder="For key products: paste keys here, one key per line"></textarea>
 <label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px"><input id="newMaintenance" type="checkbox" style="width:auto"> Under maintenance</label>
 <textarea id="newDescription" placeholder="Product description"></textarea>
@@ -692,7 +691,7 @@ function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 function saveState(){save(STORAGE.products,products);save(STORAGE.cart,cart)}
 function money(v){const c=$("currency")?.value||"MAD";const amount=Number(v)*(rates[c]||1);try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:2}).format(amount)}catch{return (symbols[c]||c+" ")+amount.toFixed(2)}}
 function productPrice(p,days){if(p.deliveryType!=="key")return Number(p.price)||0;const m=p.keyDurationPrices||{"1":Math.round(Number(p.price)*100)};return Number(m[String(days||1)]??m["1"])/100}
-function readDurationPrices(prefix,base){const o={"1":Math.round(Number(base)*100)};for(const d of [3,7,15,30]){const on=$(prefix+"Day"+d+"Enabled")?.checked,v=Number($(prefix+"Day"+d+"Price")?.value);if(on&&Number.isFinite(v)&&v>=10)o[String(d)]=Math.round(v*100)}return o}
+function readDurationPrices(prefix,base){const o={"1":Math.round(Number(base)*100)};for(const d of [3,7,15,30]){const on=$(prefix+"Day"+d+"Enabled")?.checked,v=Number($(prefix+"Day"+d+"Price")?.value);if(on){if(!$(prefix+"Day"+d+"Price").value||!Number.isFinite(v)||v<10){showToast("Enter a valid price (minimum 10 MAD) for "+d+" days");return null}o[String(d)]=Math.round(v*100)}}return o}
 function fillDurationPrices(prefix,map){map=map||{"1":0};for(const d of [3,7,15,30]){const on=Object.prototype.hasOwnProperty.call(map,String(d));$(prefix+"Day"+d+"Enabled").checked=on;$(prefix+"Day"+d+"Price").value=on?(Number(map[String(d)])/100).toFixed(2):""}}
 function showToast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
 function applyLanguage(){
@@ -843,6 +842,7 @@ const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deli
 const isMaintenance=$("newMaintenance").checked;
 const keys=deliveryType==="key"?$("newKeys").value.split(/\r?\n/).map(k=>k.trim()).filter(Boolean):[];
 const keyDurationPrices=deliveryType==="key"?readDurationPrices("new",priceMad):{};
+if(deliveryType==="key"&&!keyDurationPrices)return;
 if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(priceMad)||priceMad<10){showToast("Enter product name, unique code and a price of at least 10 MAD");return}
 if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
 if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Add a valid HTTPS download or Telegram link");return}
@@ -889,9 +889,10 @@ async function saveProductEdit(){
 const button=$("saveProductEdit"),id=$("editProductId").value;
 const name=$("editName").value.trim(),productCode=$("editCode").value.trim(),price=Number($("editPrice").value);
 const deliveryType=$("editType").value,deliveryUrl=$("editUrl").value.trim(),keyDurationPrices=deliveryType==="key"?readDurationPrices("edit",price):{};
+if(deliveryType==="key"&&!keyDurationPrices)return;
 const description=$("editDescription").value.trim(),category=$("editCategory").value,emoji=$("editEmoji").value.trim()||"🎮";
 const isActive=$("editActive").checked,isMaintenance=$("editMaintenance").checked;
-if(!name||!(/^[A-Za-z0-9_-]{2,40}$/.test(productCode))||$("editPrice").value===""||!Number.isFinite(price)||price<0){showToast("Check name, product code and price");return}
+if(!name||!(/^[A-Za-z0-9_-]{2,40}$/.test(productCode))||$("editPrice").value===""||!Number.isFinite(price)||price<10){showToast("Check name, product code and enter a price of at least 10 MAD");return}
 if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Enter a valid HTTPS download URL");return}
 if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
 button.disabled=true;button.textContent="Saving...";
