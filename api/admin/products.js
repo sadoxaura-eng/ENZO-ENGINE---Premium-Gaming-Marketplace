@@ -40,7 +40,7 @@ export default async function handler(req, res) {
           typeof emoji !== "string" || emoji.length > 16 ||
           typeof productCode !== "string" || !/^[A-Za-z0-9_-]{2,40}$/.test(productCode) ||
           !types.includes(deliveryType) || typeof isMaintenance !== "boolean" ||
-          ![0,7,30,90,365].includes(validityDays) ||
+          ![1,3,7,15,30].includes(validityDays) ||
           (deliveryType === "key" && (!Array.isArray(keys) || keys.length > 1000 ||
             keys.some(k => typeof k !== "string" || k.trim().length < 3 || k.trim().length > 500) ||
             new Set(keys.map(k => k.trim())).size !== keys.length)) ||
