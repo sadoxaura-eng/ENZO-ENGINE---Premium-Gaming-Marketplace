@@ -77,7 +77,10 @@ export default async function handler(req, res) {
       error_url: `https://enzo-engine.vercel.app/?payment=failed&order=${orderId}`
     });
 
-    const response = await fetch("https://youcanpay.com/api/tokenize", {
+    const tokenizeUrl = privateKey.startsWith("pri_sandbox_")
+      ? "https://youcanpay.com/sandbox/api/tokenize"
+      : "https://youcanpay.com/api/tokenize";
+    const response = await fetch(tokenizeUrl, {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
       body: form.toString()
