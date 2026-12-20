@@ -583,6 +583,21 @@ main{padding:0 14px}
 </div>
 <div class="notice" data-i="demoNotice">Products are managed in the secure server database. New products stay inactive until a private file is uploaded.</div>
 
+<div class="admin-box" id="analyticsBox">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<h3>📊 Website Analytics</h3>
+<button class="btn small secondary" onclick="refreshAnalytics()">Refresh</button>
+</div>
+<div class="analytics-grid" id="analyticsStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:16px">
+<div class="stat"><strong>—</strong><span>Total visitors</span></div>
+<div class="stat"><strong>—</strong><span>Today's visitors</span></div>
+<div class="stat"><strong>—</strong><span>Page views</span></div>
+<div class="stat"><strong>—</strong><span>Active now</span></div>
+</div>
+<p id="analyticsStatus" style="color:var(--muted);font-size:12px;margin-top:12px">Anonymous visitor statistics. Active means seen in the last 5 minutes.</p>
+<div id="analyticsDays" style="margin-top:14px;display:grid;gap:7px"></div>
+</div>
+
 <div class="admin-box">
 <h3 data-i="addProduct">➕ Add New Product</h3>
 <div class="admin-grid">
@@ -742,6 +757,13 @@ function initializeAdSense(){
  });
 }
 
+function trackSiteVisit(){
+let visitorId="";
+try{visitorId=localStorage.getItem("enzo_visitor_id")||"";if(!/^[0-9a-f-]{36}$/i.test(visitorId)){visitorId=crypto.randomUUID();localStorage.setItem("enzo_visitor_id",visitorId)}}catch(e){return}
+const send=event=>fetch("/api/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({visitorId,event}),keepalive:true}).catch(()=>{});
+send("pageview");
+setInterval(()=>send("heartbeat"),60000);
+}
 const STORAGE={
 products:"enzo_engine_products_v4",
 cart:"enzo_engine_cart_v4",
@@ -981,7 +1003,20 @@ async function logoutAdmin(){
 try{await fetch("/api/admin/auth",{method:"DELETE",credentials:"same-origin"})}catch(e){}
 adminUnlocked=false;$("adminPanel").style.display="none";$("marketplace").scrollIntoView({behavior:"smooth"});
 }
+async function refreshAnalytics(){
+const stats=$("analyticsStats"),status=$("analyticsStatus"),days=$("analyticsDays");
+if(!stats)return;
+try{
+const response=await fetch("/api/admin/analytics",{credentials:"same-origin",cache:"no-store"}),data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Could not load analytics");
+const cards=[[""+data.totalVisitors,"Total visitors"],[""+data.todayVisitors,"Today's visitors"],[""+data.totalViews,"Page views"],[""+data.activeNow,"Active now"]];
+stats.innerHTML=cards.map(([value,label])=>'<div class="stat"><strong>'+escapeHTML(value)+'</strong><span>'+label+'</span></div>').join("");
+days.innerHTML=(data.last7Days||[]).map(d=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--panel2)"><span>'+escapeHTML(d.date)+'</span><small>'+escapeHTML(String(d.visitors))+' visitors · '+escapeHTML(String(d.views))+' views</small></div>').join("")||"<small>No visitor activity recorded yet.</small>";
+status.textContent="Updated just now · Active users were seen in the last 5 minutes.";
+}catch(error){status.textContent=error.message}
+}
 async function renderAdmin(){
+refreshAnalytics();
 $("adminProducts").innerHTML="<p>Loading database products...</p>";
 try{
 const response=await fetch("/api/admin/products",{credentials:"same-origin"}),data=await response.json().catch(()=>({}));
@@ -1147,7 +1182,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();initializeAdSense();checkOrderDelivery();restoreAdminSession();
+if(!translations[language])language="en";applyLanguage();trackSiteVisit();loadStoreProducts();initializeCurrency();initializeAdSense();checkOrderDelivery();restoreAdminSession();
 const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("motion-visible");motionObserver.unobserve(entry.target)}}),{threshold:.12}):null;
 if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
 
