@@ -13,20 +13,9 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const headers = new Headers();
-    for (const [key, value] of Object.entries(req.headers || {})) {
-      if (value !== undefined && !["content-length", "transfer-encoding", "host"].includes(key.toLowerCase())) headers.set(key, Array.isArray(value) ? value.join(",") : String(value));
-    }
-    const host = req.headers.host || "localhost";
-    const request = new Request("https://" + host + (req.url || "/api/admin/blob-upload"), {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body)
-    });
-
     const result = await handleUpload({
       body,
-      request,
+      request: req,
       onBeforeGenerateToken: async (pathname) => {
         if (!isAdminRequest(req)) throw new Error("Admin session expired. Log in again.");
         const isApk = /^products\/apk\/[a-zA-Z0-9._-]+\.apk$/i.test(pathname);
