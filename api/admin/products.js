@@ -68,7 +68,25 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "PATCH") {
-      const { id, isMaintenance } = req.body || {};
+      const body = req.body || {};
+      if (body.action === "update") {
+        const { id, name, priceMinor, deliveryUrl } = body;
+        if (typeof id !== "string" || typeof name !== "string" || !name.trim() || name.length > 120 ||
+            !Number.isSafeInteger(priceMinor) || priceMinor < 0 ||
+            (deliveryUrl !== null && deliveryUrl !== undefined && deliveryUrl !== "" && !validUrl(deliveryUrl))) {
+          return fail(res, 400, "Check product name, price and HTTPS URL.");
+        }
+        const rows = await sql`
+          UPDATE products SET name = ${name.trim()}, price_minor = ${priceMinor},
+            delivery_url = CASE WHEN delivery_type = 'key' THEN NULL
+              ELSE ${deliveryUrl || null} END,
+            updated_at = NOW()
+          WHERE id = ${id} RETURNING id
+        `;
+        if (!rows.length) return fail(res, 404, "Product not found.");
+        return res.status(200).json({ ok: true, updated: true });
+      }
+      const { id, isMaintenance } = body;
       if (typeof id !== "string" || typeof isMaintenance !== "boolean")
         return fail(res, 400, "Product id and maintenance status are required.");
       const rows = await sql`
