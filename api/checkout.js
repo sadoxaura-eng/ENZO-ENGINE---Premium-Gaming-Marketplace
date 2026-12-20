@@ -35,10 +35,12 @@ export default async function handler(req, res) {
     const sql = getDb();
     await ensureSchema(sql);
     const products = await sql`
-      SELECT id, name, price_minor, currency, file_key
+      SELECT id, name, price_minor, currency, file_key, delivery_type, is_maintenance
       FROM products
       WHERE id = ANY(${ids}::text[])
         AND is_active = TRUE
+        AND is_maintenance = FALSE
+        AND delivery_type = 'key'
         AND file_key IS NOT NULL
     `;
 
