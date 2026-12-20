@@ -429,6 +429,16 @@ select,.field,input,textarea{background:#291728!important;color:#fff5fa!importan
 .intro-sub,.intro-percent{color:#f5c5dc!important;text-shadow:none!important}
 .hero h1,.section-heading h2{ text-shadow:none!important;filter:none!important}
 
+
+/* FIX: pink-only wordmark + visible account modal on Cloudflare */
+.brand .brand-enzo,.brand .brand-engine{color:#ff4fa8!important;-webkit-text-fill-color:#ff4fa8!important;background:none!important;text-shadow:0 0 5px rgba(255,65,160,.16)!important}
+.brand .brand-engine{color:#ff238f!important;-webkit-text-fill-color:#ff238f!important}
+.intro-logo{background:linear-gradient(100deg,#ffacd5,#ff238f)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+#customerAccountModal{z-index:99999!important}
+#customerAccountModal.show{display:flex!important;visibility:visible!important;opacity:1!important}
+#customerAccountModal .modal-content{position:relative;z-index:100000!important;max-height:85vh;overflow-y:auto}
+#customerAccountButton{position:relative;z-index:20;pointer-events:auto;cursor:pointer}
+
 </style>
   <link rel="stylesheet" href="./enzo-visual-fx.css">
 </head>
@@ -862,7 +872,7 @@ async function loadCustomerSession(){
    label.textContent=language==="ar"?"دخول":"Account";
   }
  }catch(error){
-  currentCustomer=null;status.textContent=error.message;google.style.display="flex";logout.style.display="none";orders.style.display="none";
+  currentCustomer=null;status.textContent=location.hostname.endsWith(".pages.dev")?"الحساب غير مربوط بخدمات Cloudflare بعد. الواجهة كتفتح، ولكن تسجيل الدخول والطلبات محتاجين نقل API من Vercel إلى Cloudflare.":"تعذر الاتصال بخدمة الحساب: "+error.message;google.style.display="none";logout.style.display="none";orders.style.display="none";
  }
 }
 async function refreshCustomerOrders(){
