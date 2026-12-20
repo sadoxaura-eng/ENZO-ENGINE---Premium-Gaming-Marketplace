@@ -570,11 +570,9 @@ main{padding:0 14px}
 <script>
 "use strict";
 
-/* YouTube music player: created on the user's tap; kept mounted for pause/resume. */
+/* Direct YouTube embed: create the player synchronously on the user's tap
+   so the browser can honor the playback gesture. Keep iframe mounted for resume. */
 let enzoMusicOn=false;
-let gataYouTubePlayer=null;
-let gataApiLoading=false;
-let gataPlayRequested=false;
 function setMusicButton(on){
  const button=document.getElementById("musicToggle");
  const label=document.getElementById("musicLabel");
@@ -583,53 +581,33 @@ function setMusicButton(on){
  button.classList.toggle("playing",on);
  label.textContent=on?"MUSIC ON":"MUSIC OFF";
 }
-function playGataWhenReady(){
- if(gataYouTubePlayer&&typeof gataYouTubePlayer.playVideo==="function"){
-  gataYouTubePlayer.unMute();
-  gataYouTubePlayer.setVolume(100);
-  gataYouTubePlayer.playVideo();
- }
-}
-function onGataPlayerReady(event){
- if(gataPlayRequested){
-  event.target.unMute();
-  event.target.setVolume(100);
-  event.target.playVideo();
-  setMusicButton(true);
- }
-}
-function createGataPlayer(){
- const playerBox=document.getElementById("gataPlayer");
- if(!playerBox)return;
- playerBox.classList.add("show");
- playerBox.style.display="block";
- playerBox.style.width="260px";
- playerBox.style.height="146px";
- if(gataYouTubePlayer){playGataWhenReady();return;}
- if(window.YT&&window.YT.Player){
-  gataYouTubePlayer=new YT.Player("gataPlayer",{height:"146",width:"260",videoId:"-r687V8yqKY",playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,enablejsapi:1},events:{onReady:onGataPlayerReady,onStateChange:function(e){if(e.data===1)setMusicButton(true);if(e.data===2)setMusicButton(false);}}});
-  return;
- }
- if(!gataApiLoading){
-  gataApiLoading=true;
-  const tag=document.createElement("script");
-  tag.src="https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-  window.onYouTubeIframeAPIReady=function(){
-   gataApiLoading=false;
-   gataYouTubePlayer=new YT.Player("gataPlayer",{height:"146",width:"260",videoId:"-r687V8yqKY",playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,enablejsapi:1},events:{onReady:onGataPlayerReady,onStateChange:function(e){if(e.data===1)setMusicButton(true);if(e.data===2)setMusicButton(false);}}});
-  };
- }
-}
 function toggleEnzoMusic(){
+ const player=document.getElementById("gataPlayer");
+ if(!player)return;
  if(enzoMusicOn){
-  if(gataYouTubePlayer&&typeof gataYouTubePlayer.pauseVideo==="function")gataYouTubePlayer.pauseVideo();
-  gataPlayRequested=false;
+  const frame=player.querySelector("iframe");
+  if(frame&&frame.contentWindow){
+   frame.contentWindow.postMessage(JSON.stringify({event:"command",func:"pauseVideo",args:[]}),"*");
+  }
   setMusicButton(false);
   return;
  }
- gataPlayRequested=true;
- createGataPlayer();
+ player.classList.add("show");
+ player.style.display="block";
+ player.style.width="260px";
+ player.style.height="146px";
+ let frame=player.querySelector("iframe");
+ if(!frame){
+  frame=document.createElement("iframe");
+  frame.title="FloyyMenor & Cris MJ - Gata Only";
+  frame.src="https://www.youtube.com/embed/-r687V8yqKY?autoplay=1&mute=0&controls=1&playsinline=1&rel=0&enablejsapi=1";
+  frame.allow="autoplay; encrypted-media; picture-in-picture";
+  frame.allowFullscreen=true;
+  frame.style.cssText="display:block;width:100%;height:100%;border:0";
+  player.appendChild(frame);
+ }else{
+  frame.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"*");
+ }
  setMusicButton(true);
 }
 const STORAGE={
