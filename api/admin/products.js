@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       const types = ["apk", "update", "link", "key"];
       if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{2,80}$/.test(id) ||
           typeof name !== "string" || !name.trim() || name.length > 120 ||
-          !Number.isSafeInteger(priceMinor) || priceMinor < 0 ||
+          !Number.isSafeInteger(priceMinor) || priceMinor < 1000 ||
           currency !== "MAD" ||
           typeof description !== "string" || description.length > 2000 ||
           typeof category !== "string" || category.length > 60 ||
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
         const types = ["apk", "update", "link", "key"];
         if (typeof id !== "string" || typeof name !== "string" || !name.trim() || name.length > 120 ||
             typeof productCode !== "string" || !/^[A-Za-z0-9_-]{2,40}$/.test(productCode) ||
-            !Number.isSafeInteger(priceMinor) || priceMinor < 0 ||
+            !Number.isSafeInteger(priceMinor) || priceMinor < 1000 ||
             typeof description !== "string" || description.length > 2000 ||
             typeof category !== "string" || category.length > 60 ||
             typeof emoji !== "string" || emoji.length > 16 || !types.includes(deliveryType) ||
