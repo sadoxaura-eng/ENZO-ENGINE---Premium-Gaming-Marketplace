@@ -601,6 +601,9 @@ player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only" src="https://
 startGataAudio();
 }
 player.classList.add("show");
+player.style.display="block";
+player.style.width="260px";player.style.height="146px";
+const musicFrame=player.querySelector("iframe");if(musicFrame){musicFrame.style.display="block";musicFrame.style.width="100%";musicFrame.style.height="100%";}
 enzoMusicOn=true;
 button.classList.add("playing");
 label.textContent="GATA ONLY ON";
