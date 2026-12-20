@@ -25,17 +25,18 @@ export default async function handler(req, res) {
     for (const item of cart) {
       const id = typeof item?.id === "string" ? item.id : "";
       const quantity = Number(item?.quantity);
-      if (!id || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      const validityDays = Number(item?.validityDays || 0);
+      if (!id || !Number.isInteger(quantity) || quantity < 1 || quantity > 10 || ![0,1,3,7,15,30].includes(validityDays)) {
         return jsonError(res, 400, "Invalid cart item");
       }
-      quantities.set(id, (quantities.get(id) || 0) + quantity);
+      quantities.set(id + ":" + validityDays, (quantities.get(id + ":" + validityDays) || 0) + quantity);
     }
 
-    const ids = [...quantities.keys()];
+    const ids = [...new Set([...quantities.keys()].map(key => key.split(":")[0]))];
     const sql = getDb();
     await ensureSchema(sql);
     const products = await sql`
-      SELECT id, name, price_minor, currency, delivery_type, is_maintenance, validity_days,
+      SELECT id, name, price_minor, currency, delivery_type, is_maintenance, validity_days, key_duration_prices,
         (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') AS keys_available
       FROM products
       WHERE id = ANY(${ids}::text[])
@@ -47,16 +48,23 @@ export default async function handler(req, res) {
     if (products.length !== ids.length) {
       return jsonError(res, 409, "One or more products are not ready for sale");
     }
-    if (products.some(p => p.delivery_type === "key" && Number(p.keys_available) < quantities.get(p.id))) {
+    const lineItems = [];
+    for (const [cartKey, quantity] of quantities) {
+      const [id, dayText] = cartKey.split(":");
+      const p = products.find(row => row.id === id), days = Number(dayText);
+      if (!p || (p.delivery_type === "key" && (!days || !Object.prototype.hasOwnProperty.call(p.key_duration_prices || {}, String(days))))) return jsonError(res,409,"Selected key duration is unavailable");
+      const unitPriceMinor = p.delivery_type === "key" ? Number(p.key_duration_prices[String(days)]) : Number(p.price_minor);
+      if (!Number.isSafeInteger(unitPriceMinor) || unitPriceMinor < 1000) return jsonError(res,400,"Invalid product price");
+      lineItems.push({product:p,quantity,validityDays:p.delivery_type==="key"?days:null,unitPriceMinor});
+    }
+    if (lineItems.some(line => line.product.delivery_type === "key" && Number(line.product.keys_available) < line.quantity)) {
       return jsonError(res, 409, "Not enough keys in stock for one or more products");
     }
     if (products.some(p => p.currency !== "MAD")) {
       return jsonError(res, 409, "Only MAD products are currently supported");
     }
 
-    const amountMinor = products.reduce(
-      (sum, p) => sum + Number(p.price_minor) * quantities.get(p.id), 0
-    );
+    const amountMinor = lineItems.reduce((sum,line)=>sum+line.unitPriceMinor*line.quantity,0);
     if (!Number.isSafeInteger(amountMinor) || amountMinor < 1000 || amountMinor > 100000000) {
       return jsonError(res, 400, "Order amount is outside the supported range");
     }
@@ -66,10 +74,10 @@ export default async function handler(req, res) {
       INSERT INTO orders (id, amount_minor, currency, status)
       VALUES (${orderId}, ${amountMinor}, 'MAD', 'pending')
     `;
-    for (const p of products) {
+    for (const line of lineItems) {
       await sql`
-        INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price_minor)
-        VALUES (${orderId}, ${p.id}, ${p.name}, ${quantities.get(p.id)}, ${p.price_minor})
+        INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price_minor, validity_days)
+        VALUES (${orderId}, ${line.product.id}, ${line.product.name}, ${line.quantity}, ${line.unitPriceMinor}, ${line.validityDays})
       `;
     }
 
