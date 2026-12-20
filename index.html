@@ -34,13 +34,13 @@ a{color:inherit;text-decoration:none}
 position:fixed;inset:0;z-index:9999;overflow:hidden;
 display:flex;flex-direction:column;align-items:center;justify-content:center;
 gap:8px;background:radial-gradient(ellipse at 50% 42%,#17133a 0%,#090916 48%,#05050c 100%);
-animation:removeIntro .8s ease 4.1s forwards;pointer-events:none
+pointer-events:none;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease
 }
 #intro:before,#intro:after{content:"";position:absolute;width:65vw;height:65vw;max-width:560px;max-height:560px;border:1px solid #24c8ff35;border-radius:50%;box-shadow:0 0 70px #24c8ff16,inset 0 0 70px #925cff18;animation:introOrbit 9s linear infinite}
 #intro:after{width:48vw;height:48vw;max-width:410px;max-height:410px;border-color:#925cff55;animation-direction:reverse;animation-duration:6s}
-@keyframes removeIntro{to{opacity:0;visibility:hidden}}
+
 @keyframes introOrbit{to{transform:rotate(360deg)}}
-.intro-character{position:relative;z-index:1;width:clamp(230px,43vw,350px);height:clamp(275px,51vw,420px);margin-bottom:-22px;filter:drop-shadow(0 0 30px #24c8ff85) drop-shadow(0 0 55px #925cff55);animation:characterEnter 1.15s cubic-bezier(.16,1,.3,1) both,introFloat 2.8s ease-in-out 1.15s infinite}
+.intro-character{position:relative;z-index:1;width:clamp(285px,55vw,440px);height:clamp(330px,66vw,520px);margin-bottom:-28px;filter:drop-shadow(0 0 34px #24c8ffb0) drop-shadow(0 0 70px #925cff88);transform-origin:50% 85%;animation:characterEnter 1.15s cubic-bezier(.16,1,.3,1) both,introFloat 2.5s ease-in-out 1.15s infinite}
 .intro-character:before{content:"";position:absolute;inset:12% 8% 8%;border-radius:50%;background:radial-gradient(ellipse,#24c8ff28,transparent 68%);filter:blur(18px);z-index:-1}
 .intro-character svg{width:100%;height:100%;overflow:visible}
 .intro-character .eye-glow{filter:url(#neon);animation:eyePulse 1.8s ease-in-out infinite alternate}
@@ -49,7 +49,7 @@ animation:removeIntro .8s ease 4.1s forwards;pointer-events:none
 @keyframes hairPulse{to{opacity:.45}}
 .intro-character svg{width:100%;height:100%;overflow:visible}
 @keyframes characterEnter{0%{opacity:0;transform:translateY(90px) scale(.72) rotate(-8deg)}70%{opacity:1;transform:translateY(-8px) scale(1.04) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
-@keyframes introFloat{50%{transform:translateY(-9px)}}
+@keyframes introFloat{0%,100%{transform:translateY(0) rotate(-1deg) scale(1)}50%{transform:translateY(-16px) rotate(1.5deg) scale(1.025)}}
 .intro-slash{position:absolute;z-index:2;width:2px;height:210px;top:8px;left:50%;background:linear-gradient(transparent,#24c8ff,#fff,transparent);box-shadow:0 0 18px #24c8ff;transform:rotate(32deg) scaleY(0);animation:slashIn .55s ease 1.15s forwards}
 @keyframes slashIn{to{transform:rotate(32deg) scaleY(1);opacity:0}}
 .intro-logo{
@@ -59,14 +59,14 @@ background:linear-gradient(90deg,var(--blue),var(--purple),#fff);
 background-size:200%;color:transparent;background-clip:text;
 animation:shine 2s linear infinite,pulse 1.5s infinite
 }
-.intro-sub{color:var(--muted);letter-spacing:5px;margin-top:12px}
-.loader{width:190px;height:4px;background:#24243b;border-radius:20px;margin-top:35px;overflow:hidden}
+.intro-sub{color:var(--muted);letter-spacing:4px;margin-top:12px;text-align:center;font-size:clamp(9px,2.3vw,12px)}\n.intro-percent{color:#eafaff;font-size:14px;font-weight:900;letter-spacing:2px;margin-top:12px;text-shadow:0 0 14px #24c8ff99;font-variant-numeric:tabular-nums}\n#intro.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader{width:min(260px,68vw);height:6px;background:#24243b;border-radius:20px;margin-top:22px;overflow:hidden;border:1px solid #ffffff16;box-shadow:0 0 20px #24c8ff20}
 .loader span{
 display:block;width:40%;height:100%;
 background:linear-gradient(90deg,var(--blue),var(--purple));
 animation:loading 1.5s ease-in-out infinite
 }
-@keyframes loading{0%{transform:translateX(-120%)}100%{transform:translateX(350%)}}
+
 @keyframes shine{to{background-position:200%}}
 @keyframes pulse{50%{filter:drop-shadow(0 0 20px #925cff)}}
 
@@ -379,7 +379,7 @@ main{padding:0 14px}
 <div class="intro-slash"></div>
 <div class="intro-logo">ENZO ENGINE</div>
 <div class="intro-sub">NEXT LEVEL GAMING MARKETPLACE</div>
-<div class="loader"><span></span></div>
+<div class="intro-percent" id="introPercent">0%</div>\n<div class="loader" role="progressbar" aria-label="Loading ENZO ENGINE" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="introProgress"></span></div>
 </div>
 
 <header>
@@ -866,5 +866,36 @@ const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver
 if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
 
 </script>
+
+<script>
+(()=>{
+ const intro=document.getElementById("intro");
+ const bar=document.getElementById("introProgress");
+ const label=document.getElementById("introPercent");
+ if(!intro||!bar||!label)return;
+ let progress=0,loaded=document.readyState==="complete";
+ const update=()=>{
+  bar.style.width=progress+"%";
+  label.textContent=progress+"%";
+  const track=bar.parentElement;
+  if(track)track.setAttribute("aria-valuenow",String(progress));
+ };
+ const ticker=setInterval(()=>{
+  if(!loaded&&progress<92)progress=Math.min(92,progress+(progress<55?3:1));
+  update();
+  if(loaded&&progress>=100){
+   clearInterval(ticker);
+   setTimeout(()=>intro.classList.add("is-hidden"),380);
+  }
+ },45);
+ window.addEventListener("load",()=>{
+  loaded=true;
+  const finish=()=>{if(progress<100){progress=Math.min(100,progress+4);update();requestAnimationFrame(finish)}};
+  finish();
+ },{once:true});
+ if(loaded){progress=100;update();setTimeout(()=>intro.classList.add("is-hidden"),700)}
+})();
+</script>
+
 </body>
 </html>
