@@ -6,9 +6,10 @@ body.ee-enhanced{
 .ee-fx-cursor{position:fixed;left:0;top:0;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(0,234,255,.12),rgba(146,92,255,.07) 42%,transparent 72%);will-change:transform;transition:opacity .25s}
 .ee-fx-cursor.is-visible{opacity:1}
 body.ee-enhanced>.ee-fx-canvas,body.ee-enhanced>.ee-fx-cursor{contain:strict}
-body.ee-enhanced>.nav,body.ee-enhanced>header,body.ee-enhanced>main,body.ee-enhanced>footer,
-body.ee-enhanced> #adminPanel,body.ee-enhanced>.modal,body.ee-enhanced>#intro{position:relative;z-index:1}
-body.ee-enhanced>#intro{z-index:9999}
+body.ee-enhanced>header,body.ee-enhanced>main,body.ee-enhanced>footer,
+body.ee-enhanced> #adminPanel,body.ee-enhanced>.modal{position:relative;z-index:1}
+/* Keep the hidden intro overlay out of normal document flow. */
+body.ee-enhanced>#intro{position:fixed;inset:0;z-index:9999}
 body.ee-enhanced .hero h1 .gradient-text{background-image:linear-gradient(90deg,#00eaff,#925cff,#fff,#ff39cf,#00eaff);background-size:260% 100%;animation:eeGradientFlow 7s linear infinite;filter:drop-shadow(0 0 15px rgba(0,234,255,.2))}
 @keyframes eeGradientFlow{to{background-position:260% 0}}
 body.ee-enhanced .brand{text-shadow:0 0 18px rgba(0,234,255,.2)}
