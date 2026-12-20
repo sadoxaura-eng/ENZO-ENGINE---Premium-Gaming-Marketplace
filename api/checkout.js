@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getDb, ensureSchema } from "../lib/db.js";
+import { verifyTurnstile } from "../lib/turnstile.js";
 
 function jsonError(res, status, message) {
   return res.status(status).json({ error: message });
@@ -10,6 +11,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return jsonError(res, 405, "Method not allowed");
   }
+
+  const captcha = await verifyTurnstile(req.body?.captchaToken, req, "checkout");
+  if (!captcha.ok) return jsonError(res, captcha.status || 403, captcha.error || "CAPTCHA verification failed");
 
   const privateKey = process.env.YOUCANPAY_PRIVATE_KEY;
   const publicKey = process.env.YOUCANPAY_PUBLIC_KEY;
