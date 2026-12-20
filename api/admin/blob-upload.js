@@ -7,8 +7,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (!isAdminRequest(req)) return res.status(401).json({ error: "Unauthorized" });
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return res.status(503).json({ error: "Blob storage is not connected. Check BLOB_READ_WRITE_TOKEN in Vercel." });
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN ||
+    Object.entries(process.env).find(([key, value]) => /_BLOB_READ_WRITE_TOKEN$/.test(key) && value)?.[1];
+
+  if (!blobToken) {
+    return res.status(503).json({ error: "Blob read-write token is missing. Reconnect the Blob store and add its read-write token to this Vercel project." });
   }
 
   try {
@@ -16,6 +19,7 @@ export default async function handler(req, res) {
     const result = await handleUpload({
       body,
       request: req,
+      token: blobToken,
       onBeforeGenerateToken: async (pathname) => {
         if (!isAdminRequest(req)) throw new Error("Admin session expired. Log in again.");
         const isApk = /^products\/apk\/[a-zA-Z0-9._-]+\.apk$/i.test(pathname);
