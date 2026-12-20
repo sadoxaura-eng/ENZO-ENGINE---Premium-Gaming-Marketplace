@@ -722,7 +722,7 @@ const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
 const download=direct?'<a class="btn" style="width:100%;margin-top:12px" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
 const action='<button class="btn" style="width:100%;margin-top:18px" onclick="buyNow(\''+p.id+'\');closeModal(\'detailModal\')">🛒 Buy Now</button>';
-$("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p><strong class="price">'+money(p.price)+'</strong>'+action;
+$("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p><strong class="price">'+money(p.price)+'</strong>'+action+download;
 $("detailModal").classList.add("show");
 }
 let youcanPaymentElement=null;
