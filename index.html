@@ -891,7 +891,7 @@ const AR_UI_TEXT={
 "Active":"نشط","Inactive":"غير نشط","Out of stock":"نفدت الكمية","Edit All":"تعديل الكل","Resume":"استئناف","Maintenance":"الصيانة","Delete":"حذف","Add keys":"إضافة مفاتيح",
 "Admin Login":"دخول المسؤول","Enter admin password":"أدخل كلمة مرور المسؤول","Password":"كلمة المرور","Login":"دخول","Edit Product":"تعديل المنتج","Save changes":"حفظ التغييرات","Cancel":"إلغاء",
 "Your Cart":"سلة التسوق","Total":"المجموع","Proceed to Checkout":"متابعة إلى الدفع","Demo checkout only. No real payment is processed.":"هذه عملية تجريبية فقط. لا يتم تنفيذ أي دفع حقيقي.",
-"Product Details":"تفاصيل المنتج","Choose key duration":"اختر مدة المفتاح","Buy Now":"اشترِ الآن","Open Link":"فتح الرابط","Download APK":"تحميل APK","From ":"ابتداءً من ",
+"Product Details":"تفاصيل المنتج","Choose key duration":"اختر مدة المفتاح","Buy Now":"اشترِ الآن","🛒 Buy Now":"🛒 اشترِ الآن","Open Link":"فتح الرابط","Download APK":"تحميل APK","From ":"ابتداءً من ",
 "Search products...":"ابحث عن المنتجات...","Default sorting":"الترتيب الافتراضي","Price: Low to High":"السعر: من الأقل إلى الأعلى","Price: High to Low":"السعر: من الأعلى إلى الأقل","Name: A to Z":"الاسم: من A إلى Z",
 "All":"الكل","Apps":"التطبيقات","Gaming":"الألعاب","Tools":"الأدوات","Other":"أخرى","♡ My Wishlist":"♡ قائمة رغباتي","♥ Showing Wishlist · Show All":"♥ عرض قائمة الرغبات · عرض الكل",
 "Toggle wishlist":"تبديل قائمة الرغبات","Advertisement":"إعلان","NEXT LEVEL GAMING MARKETPLACE":"متجر الألعاب للجيل القادم",
@@ -932,7 +932,7 @@ function renderProducts(){
 const q=$("search").value.trim().toLowerCase();
 let list=products.filter(p=>(!showingFavorites||wishlistItems.includes(p.id))&&(currentCategory==="All"||p.category===currentCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));
 const sort=$("sort").value;if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);if(sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
-$("productCount").textContent=products.length+" products";
+$("productCount").textContent=language==="ar"?products.length+" منتج":products.length+" products";
 $("products").innerHTML=list.length?list.map(p=>{
 const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
@@ -942,6 +942,7 @@ const displayPrice=p.deliveryType==="key"?Math.min(...Object.values(p.keyDuratio
 const action='<button class="btn small" onclick="showDetails(\''+p.id+'\')">🛒 Buy Now</button>';
 return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><button class="product-fav '+(wishlistItems.includes(p.id)?"active":"") +'" aria-label="Toggle wishlist" onclick="toggleWishlist(\''+p.id+'\')">'+(wishlistItems.includes(p.id)?"♥":"♡")+'</button><div class="product-art">'+art+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+(p.deliveryType==="key"?"From ":"")+money(displayPrice)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+download+action+'</div></div></article>';
 }).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
+ translateArabicDom();
 }
 function toggleWishlist(id){
 if(wishlistItems.includes(id))wishlistItems=wishlistItems.filter(x=>x!==id);else wishlistItems.push(id);
@@ -967,7 +968,8 @@ renderProducts();renderCart();
 function setCategory(v,btn){currentCategory=v;document.querySelectorAll(".category-btn").forEach(x=>x.classList.toggle("active",x===btn));renderProducts()}
 function addToCart(id,days){const p=products.find(x=>x.id===id);if(!p)return;const validityDays=p.deliveryType==="key"?Number(days||1):0;const found=cart.find(x=>x.id===id&&Number(x.validityDays||0)===validityDays);if(found)found.qty++;else cart.push({id,qty:1,validityDays});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
 function buyNow(id,days){addToCart(id,days);openCart()}
-function renderCart(){cart=cart.filter(x=>products.some(p=>p.id===x.id));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartList").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-row"><span class="emoji">'+escapeHTML(p.emoji||"🎮")+'</span><div class="info"><strong>'+escapeHTML(p.name)+'</strong><small>'+x.qty+' × '+money(productPrice(p,x.validityDays))+(p.deliveryType==="key"?" · "+Number(x.validityDays||1)+" day(s)":"")+'</small></div><button class="btn danger small" onclick="removeFromCart(\''+x.id+'\','+Number(x.validityDays||0)+')">×</button></div>'}).join(""):'<p>'+ (language==="ar"?"السلة فارغة":"Your cart is empty")+'</p>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+productPrice(products.find(p=>p.id===x.id),x.validityDays)*x.qty,0));save(STORAGE.cart,cart)}
+function renderCart(){cart=cart.filter(x=>products.some(p=>p.id===x.id));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartList").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-row"><span class="emoji">'+escapeHTML(p.emoji||"🎮")+'</span><div class="info"><strong>'+escapeHTML(p.name)+'</strong><small>'+x.qty+' × '+money(productPrice(p,x.validityDays))+(p.deliveryType==="key"?" · "+Number(x.validityDays||1)+" day(s)":"")+'</small></div><button class="btn danger small" onclick="removeFromCart(\''+x.id+'\','+Number(x.validityDays||0)+')">×</button></div>'}).join(""):'<p>'+ (language==="ar"?"السلة فارغة":"Your cart is empty")+'</p>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+productPrice(products.find(p=>p.id===x.id),x.validityDays)*x.qty,0));save(STORAGE.cart,cart);translateArabicDom()}
+
 function removeFromCart(id,days){cart=cart.filter(x=>!(x.id===id&&Number(x.validityDays||0)===Number(days||0)));save(STORAGE.cart,cart);renderCart()}
 function openCart(){$("cartModal").classList.add("show");renderCart()}
 function closeModal(id){$(id).classList.remove("show")}
