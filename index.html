@@ -913,7 +913,7 @@ if(!p)throw new Error("Product not found");
 $("editProductId").value=p.id;$("editName").value=p.name||"";$("editCode").value=p.product_code||"";
 $("editPrice").value=(Number(p.price_minor)/100).toFixed(2);$("editDescription").value=p.description||"";
 $("editCategory").value=p.category||"Other";$("editEmoji").value=p.emoji||"🎮";$("editType").value=p.delivery_type||"apk";
-$("editUrl").value=p.delivery_url||"";fillDurationPrices("edit",p.key_duration_prices||{"1":Number(p.price_minor)});
+$("editUrl").value=p.delivery_url||"";$("editImageUrl").value=p.image_url||"";$("editApkFile").value="";$("editImageFile").value="";$("editImagePreview").src=p.image_url||"";$("editImagePreview").hidden=!p.image_url;$("editApkStatus").textContent="Select a new APK only if you want to replace it.";$("editImageStatus").textContent=p.image_url?"Current image loaded. Select a new one to replace it.":"No image uploaded yet.";fillDurationPrices("edit",p.key_duration_prices||{"1":Number(p.price_minor)});
 $("editActive").checked=!!p.is_active;$("editMaintenance").checked=!!p.is_maintenance;
 $("editProductModal").classList.add("show");
 }catch(error){showToast(error.message)}
@@ -921,16 +921,18 @@ $("editProductModal").classList.add("show");
 async function saveProductEdit(){
 const button=$("saveProductEdit"),id=$("editProductId").value;
 const name=$("editName").value.trim(),productCode=$("editCode").value.trim(),price=Number($("editPrice").value);
-const deliveryType=$("editType").value,deliveryUrl=$("editUrl").value.trim(),keyDurationPrices=deliveryType==="key"?readDurationPrices("edit",price):{};
+const deliveryType=$("editType").value;let deliveryUrl=$("editUrl").value.trim();const keyDurationPrices=deliveryType==="key"?readDurationPrices("edit",price):{};let imageUrl=$("editImageUrl").value.trim()||null;
 if(deliveryType==="key"&&!keyDurationPrices)return;
 const description=$("editDescription").value.trim(),category=$("editCategory").value,emoji=$("editEmoji").value.trim()||"🎮";
 const isActive=$("editActive").checked,isMaintenance=$("editMaintenance").checked;
 if(!name||!(/^[A-Za-z0-9_-]{2,40}$/.test(productCode))||$("editPrice").value===""||!Number.isFinite(price)||price<10){showToast("Check name, product code and enter a price of at least 10 MAD");return}
-if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Enter a valid HTTPS download URL");return}
+if(deliveryType!=="key"&&!$("editApkFile").files[0]&&!/^https:\/\//i.test(deliveryUrl)){showToast("Upload an APK or enter a valid HTTPS download URL");return}
 if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
 button.disabled=true;button.textContent="Saving...";
 try{
-const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"update",id,name,productCode,priceMinor:Math.round(price*100),description,category,emoji,deliveryType,deliveryUrl:deliveryType==="key"?null:deliveryUrl,validityDays:1,keyDurationPrices,isActive,isMaintenance})});
+if($("editApkFile").files[0]&&deliveryType!=="key")deliveryUrl=await uploadProductFile("editApkFile","apk","editApkStatus");
+const newImageUrl=await uploadProductFile("editImageFile","images","editImageStatus");if(newImageUrl)imageUrl=newImageUrl;
+const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"update",id,name,productCode,priceMinor:Math.round(price*100),description,category,emoji,deliveryType,deliveryUrl:deliveryType==="key"?null:deliveryUrl,imageUrl,validityDays:1,keyDurationPrices,isActive,isMaintenance})});
 const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Could not update product");
 closeModal("editProductModal");await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("All product changes saved");
 }catch(error){showToast(error.message)}
@@ -951,6 +953,10 @@ if(!response.ok)throw new Error(data.error||"Could not delete product");
 await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("Product permanently deleted");
 }catch(error){showToast(error.message)}
 }
+$("newImageFile").addEventListener("change",()=>previewProductImage("newImageFile","newImagePreview","newImageStatus"));
+$("editImageFile").addEventListener("change",()=>previewProductImage("editImageFile","editImagePreview","editImageStatus"));
+$("newApkFile").addEventListener("change",()=>{$("newApkStatus").textContent=$("newApkFile").files[0]?.name||"Choose an APK from your phone."});
+$("editApkFile").addEventListener("change",()=>{$("editApkStatus").textContent=$("editApkFile").files[0]?.name||"Select a new APK only if you want to replace it."});
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdminLogin()});
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
