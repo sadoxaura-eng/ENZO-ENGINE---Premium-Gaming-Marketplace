@@ -555,6 +555,22 @@ main{padding:0 14px}
 </div>
 </div>
 
+<div class="modal" id="editProductModal" onclick="outsideClose(event,'editProductModal')">
+<div class="modal-content">
+<div class="modal-head"><h2>Edit Product</h2><button class="close" onclick="closeModal('editProductModal')">×</button></div>
+<input type="hidden" id="editProductId"><div class="admin-grid">
+<input id="editName" placeholder="Product name"><input id="editCode" maxlength="40" placeholder="Product code">
+<input id="editPrice" type="number" min="0" step="0.01" placeholder="Price in MAD"><input id="editEmoji" maxlength="8" placeholder="Emoji">
+<select id="editCategory"><option>Apps</option><option>Gaming</option><option>Tools</option><option>Other</option></select>
+<select id="editType"><option value="apk">APK Download</option><option value="update">Update</option><option value="link">External Link</option><option value="key">Paid Key</option></select>
+<input id="editUrl" type="url" placeholder="HTTPS download URL">
+<select id="editValidity"><option value="0">No expiry</option><option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option><option value="15">15 days</option><option value="30">30 days</option></select>
+<textarea id="editDescription" placeholder="Product description"></textarea>
+<label style="display:flex;align-items:center;gap:8px;color:var(--muted)"><input id="editActive" type="checkbox" style="width:auto"> Published / Active</label>
+<label style="display:flex;align-items:center;gap:8px;color:var(--muted)"><input id="editMaintenance" type="checkbox" style="width:auto"> Under maintenance</label>
+</div><button class="btn" id="saveProductEdit" style="width:100%;margin-top:16px" onclick="saveProductEdit()">Save changes</button>
+</div></div>
+
 <div class="modal" id="paymentModal" onclick="outsideClose(event,'paymentModal')">
 <div class="modal-content">
 <div class="modal-head"><h2>Secure Payment</h2><button class="close" onclick="closeModal('paymentModal')">×</button></div>
@@ -806,7 +822,7 @@ const price=(Number(p.price_minor)/100).toFixed(2)+" MAD";
 const status=p.is_maintenance?"Under maintenance":(p.is_active?"Active":(p.delivery_type==="key"?"Out of stock":"Inactive"));
 const stock=p.delivery_type==="key"?" · "+(p.keys_available||0)+" available / "+(p.keys_sold||0)+" sold · "+(p.validity_days===0?"No expiry":p.validity_days+" days"):"";
 const stockForm=p.delivery_type==="key"?'<textarea id="keys_'+escapeHTML(p.id)+'" placeholder="Add more keys, one per line" style="width:100%;margin-top:8px"></textarea><button class="btn small secondary" style="margin-top:6px" onclick="addMoreKeys(\''+escapeHTML(p.id)+'\')">Add keys</button>':"";
-return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+stock+'</small><br>'+stockForm+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><button class="btn small secondary" onclick="editProduct(\''+escapeHTML(p.id)+'\',\''+escapeHTML(p.name).replace(/'/g,"&#39;")+'\','+Number(p.price_minor)+',\''+escapeHTML(p.delivery_type)+'\',\''+escapeHTML(p.delivery_url||"")+'\')">Edit</button><button class="btn small secondary" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Hide</button></div></div></div>'
+return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+stock+'</small><br>'+stockForm+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><button class="btn small secondary" onclick="editProduct(\''+escapeHTML(p.id)+'\')">Edit All</button><button class="btn small secondary" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Hide</button></div></div></div>'
 }).join(""):"<p>No database products yet.</p>";
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
@@ -844,25 +860,37 @@ alert("ENZO ENGINE — Your purchased keys\\n\\n"+d.keys.map((k,i)=>"Key "+(i+1)
 try{await navigator.clipboard.writeText(d.keys.map(k=>k.key_value).join("\n"));showToast("Your keys were copied");}catch{}
 }catch(e){showToast(e.message)}
 }
-async function editProduct(id,currentName,currentPriceMinor,deliveryType,currentUrl){
-const name=prompt("Product name:",currentName);
-if(name===null)return;
-const priceInput=prompt("Price in MAD:",(Number(currentPriceMinor)/100).toFixed(2));
-if(priceInput===null)return;
-const price=Number(priceInput);
-if(!name.trim()||!Number.isFinite(price)||price<0){showToast("Enter a valid name and price in MAD");return}
-let deliveryUrl=currentUrl||"";
-if(deliveryType!=="key"){
-deliveryUrl=prompt("HTTPS download URL:",currentUrl||"");
-if(deliveryUrl===null)return;
-try{if(new URL(deliveryUrl.trim()).protocol!=="https:")throw new Error()}catch{showToast("Enter a valid HTTPS URL");return}
-}
+async function editProduct(id){
 try{
-const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"update",id,name:name.trim(),priceMinor:Math.round(price*100),deliveryUrl:deliveryType==="key"?null:deliveryUrl.trim()})});
+const response=await fetch("/api/admin/products",{credentials:"same-origin",cache:"no-store"});
 const data=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error(data.error||"Could not update product");
-await renderAdmin();await loadStoreProducts();showToast("Product updated");
+if(!response.ok)throw new Error(data.error||"Could not load product");
+const p=(data.products||[]).find(item=>item.id===id);
+if(!p)throw new Error("Product not found");
+$("editProductId").value=p.id;$("editName").value=p.name||"";$("editCode").value=p.product_code||"";
+$("editPrice").value=(Number(p.price_minor)/100).toFixed(2);$("editDescription").value=p.description||"";
+$("editCategory").value=p.category||"Other";$("editEmoji").value=p.emoji||"🎮";$("editType").value=p.delivery_type||"apk";
+$("editUrl").value=p.delivery_url||"";$("editValidity").value=String(p.validity_days??7);
+$("editActive").checked=!!p.is_active;$("editMaintenance").checked=!!p.is_maintenance;
+$("editProductModal").classList.add("show");
 }catch(error){showToast(error.message)}
+}
+async function saveProductEdit(){
+const button=$("saveProductEdit"),id=$("editProductId").value;
+const name=$("editName").value.trim(),productCode=$("editCode").value.trim(),price=Number($("editPrice").value);
+const deliveryType=$("editType").value,deliveryUrl=$("editUrl").value.trim(),validityDays=Number($("editValidity").value);
+const description=$("editDescription").value.trim(),category=$("editCategory").value,emoji=$("editEmoji").value.trim()||"🎮";
+const isActive=$("editActive").checked,isMaintenance=$("editMaintenance").checked;
+if(!name||!(/^[A-Za-z0-9_-]{2,40}$/.test(productCode))||$("editPrice").value===""||!Number.isFinite(price)||price<0){showToast("Check name, product code and price");return}
+if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Enter a valid HTTPS download URL");return}
+if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
+button.disabled=true;button.textContent="Saving...";
+try{
+const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"update",id,name,productCode,priceMinor:Math.round(price*100),description,category,emoji,deliveryType,deliveryUrl:deliveryType==="key"?null:deliveryUrl,validityDays,isActive,isMaintenance})});
+const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Could not update product");
+closeModal("editProductModal");await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("All product changes saved");
+}catch(error){showToast(error.message)}
+finally{button.disabled=false;button.textContent="Save changes"}
 }
 async function toggleMaintenance(id,isMaintenance){
 try{
