@@ -570,39 +570,36 @@ main{padding:0 14px}
 <script>
 "use strict";
 
-/* Official FloyyMenor & Cris MJ Gata Only video embed; playback starts only after user click */
+/* Persistent Gata Only player: keep iframe mounted so pause/resume preserves playback position.
+   Background playback depends on the browser and Android power-management settings. */
 let enzoMusicOn=false;
+function sendGataCommand(command){
+const frame=document.querySelector("#gataPlayer iframe");
+if(frame&&frame.contentWindow){
+frame.contentWindow.postMessage(JSON.stringify({event:"command",func:command,args:[]}),"*");
+}
+}
 function toggleEnzoMusic(){
 const button=document.getElementById("musicToggle");
 const label=document.getElementById("musicLabel");
 const player=document.getElementById("gataPlayer");
 if(enzoMusicOn){
-player.innerHTML="";
-player.classList.remove("show");
+sendGataCommand("pauseVideo");
 enzoMusicOn=false;
 button.classList.remove("playing");
 label.textContent="MUSIC OFF";
 return;
 }
-player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only (Official Video)" src="https://www.youtube-nocookie.com/embed/-r687V8yqKY?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="eager"></iframe>';
+if(!document.querySelector("#gataPlayer iframe")){
+player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only" src="https://www.youtube-nocookie.com/embed/-r687V8yqKY?enablejsapi=1&autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="eager"></iframe>';
+}else{
+sendGataCommand("playVideo");
+}
 player.classList.add("show");
 enzoMusicOn=true;
 button.classList.add("playing");
 label.textContent="GATA ONLY ON";
-};
-const tick=()=>{
-const n=melody[enzoMusicStep%melody.length];
-playTone(n,.24,.045,"triangle");
-if(enzoMusicStep%4===0)playTone(n/2,.42,.035,"sine");
-if(enzoMusicStep%8===0)playTone(n*2,.12,.012,"sine");
-enzoMusicStep++;
-};
-tick();enzoMusicTimer=setInterval(tick,300);
-button.classList.add("playing");label.textContent="MUSIC ON";
-}catch(error){label.textContent="AUDIO N/A";console.warn("ENZO music:",error.message)}
 }
-
-
 const STORAGE={
 products:"enzo_engine_products_v4",
 cart:"enzo_engine_cart_v4",
