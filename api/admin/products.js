@@ -1,22 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
 import { getDb, ensureSchema } from "../../lib/db.js";
-
-function authorized(req) {
-  const configured = process.env.ENZO_ENGINE_ADMIN_KEY;
-  const header = req.headers.authorization || "";
-  const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
-  if (!configured || !supplied) return false;
-  const a = Buffer.from(configured);
-  const b = Buffer.from(supplied);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
+import { isAdminRequest } from "../../lib/admin-auth.js";
 
 function fail(res, status, error) {
   return res.status(status).json({ error });
 }
 
 export default async function handler(req, res) {
-  if (!authorized(req)) return fail(res, 401, "Unauthorized");
+  if (!isAdminRequest(req)) return fail(res, 401, "Unauthorized");
   try {
     const sql = getDb();
     await ensureSchema(sql);
