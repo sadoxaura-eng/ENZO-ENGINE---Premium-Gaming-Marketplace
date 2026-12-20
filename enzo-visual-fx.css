@@ -1,0 +1,38 @@
+/* ENZO ENGINE visual enhancement layer — isolated from store logic */
+body.ee-enhanced{
+  --ee-cyan:#00eaff;--ee-violet:#925cff;--ee-pink:#ff39cf;
+}
+.ee-fx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.72}
+.ee-fx-cursor{position:fixed;left:0;top:0;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(0,234,255,.12),rgba(146,92,255,.07) 42%,transparent 72%);will-change:transform;transition:opacity .25s}
+.ee-fx-cursor.is-visible{opacity:1}
+body.ee-enhanced>.ee-fx-canvas,body.ee-enhanced>.ee-fx-cursor{contain:strict}
+body.ee-enhanced>.nav,body.ee-enhanced>header,body.ee-enhanced>main,body.ee-enhanced>footer,
+body.ee-enhanced> #adminPanel,body.ee-enhanced>.modal,body.ee-enhanced>#intro{position:relative;z-index:1}
+body.ee-enhanced>#intro{z-index:9999}
+body.ee-enhanced .hero h1 .gradient-text{background-image:linear-gradient(90deg,#00eaff,#925cff,#fff,#ff39cf,#00eaff);background-size:260% 100%;animation:eeGradientFlow 7s linear infinite;filter:drop-shadow(0 0 15px rgba(0,234,255,.2))}
+@keyframes eeGradientFlow{to{background-position:260% 0}}
+body.ee-enhanced .brand{text-shadow:0 0 18px rgba(0,234,255,.2)}
+body.ee-enhanced .hero:after{box-shadow:0 0 35px rgba(146,92,255,.22),inset 0 0 55px rgba(0,234,255,.12),0 0 90px rgba(0,234,255,.08)}
+body.ee-enhanced .product{isolation:isolate;transform-style:preserve-3d;will-change:transform;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+body.ee-enhanced .product::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:0;opacity:0;background:linear-gradient(125deg,transparent 12%,rgba(0,234,255,.85),rgba(146,92,255,.8),rgba(255,57,207,.7),transparent 88%);background-size:240% 240%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .3s;animation:eeBorderFlow 5s linear infinite}
+body.ee-enhanced .product::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--ee-mx,50%) var(--ee-my,50%),rgba(0,234,255,.13),transparent 68%);transition:opacity .25s}
+@keyframes eeBorderFlow{to{background-position:240% 0}}
+body.ee-enhanced .product:hover{border-color:rgba(0,234,255,.5);box-shadow:0 14px 40px rgba(0,0,0,.48),0 0 26px rgba(0,234,255,.16),0 0 44px rgba(146,92,255,.13)}
+body.ee-enhanced .product:hover::before,body.ee-enhanced .product:hover::after{opacity:1}
+body.ee-enhanced .product-art{transform:translateZ(12px);transition:transform .35s,filter .35s}
+body.ee-enhanced .product:hover .product-art{filter:drop-shadow(0 0 16px rgba(0,234,255,.3))}
+body.ee-enhanced .btn{isolation:isolate;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 6px 22px rgba(36,200,255,.12);transition:transform .2s,filter .2s,box-shadow .25s}
+body.ee-enhanced .btn:hover{box-shadow:0 0 0 1px rgba(0,234,255,.32) inset,0 0 25px rgba(0,234,255,.2),0 10px 28px rgba(146,92,255,.15)}
+body.ee-enhanced .ee-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:eeRipple .58s ease-out forwards;z-index:4}
+@keyframes eeRipple{to{transform:scale(1);opacity:0}}
+body.ee-enhanced .ee-reveal{opacity:0;transform:translateY(22px);filter:blur(3px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1),filter .65s ease}
+body.ee-enhanced .ee-reveal.ee-visible{opacity:1;transform:none;filter:none}
+body.ee-enhanced .stat{position:relative;overflow:hidden}
+body.ee-enhanced .stat::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(0,234,255,.08) 50%,transparent 75%);background-size:220% 100%;animation:eeStatShine 7s linear infinite}
+@keyframes eeStatShine{to{background-position:220% 0}}
+@media(max-width:680px){.ee-fx-cursor{display:none}body.ee-enhanced .product{transform:none!important}}
+@media(prefers-reduced-motion:reduce){
+ .ee-fx-canvas,.ee-fx-cursor{display:none!important}
+ body.ee-enhanced .ee-reveal{opacity:1!important;transform:none!important;filter:none!important}
+ body.ee-enhanced .product,body.ee-enhanced .product::before,body.ee-enhanced .stat::after{animation:none!important;transition:none!important}
+}
