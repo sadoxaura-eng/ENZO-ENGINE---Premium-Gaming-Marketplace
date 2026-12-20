@@ -482,6 +482,7 @@ main{padding:0 14px}
 <option value="zh">中文</option>
 <option value="pt">Português</option>
 </select>
+<button class="btn secondary small" id="customerAccountButton" onclick="openCustomerAccount()">👤 <span id="customerAccountLabel">Account</span></button>
 <button class="btn cart-button" onclick="openCart()">🛒 <span data-i="cart">Cart</span><span class="cart-count" id="cartCount">0</span></button>
 </div>
 </nav>
@@ -697,6 +698,19 @@ main{padding:0 14px}
 </div>
 </div>
 
+<div class="modal" id="customerAccountModal" onclick="outsideClose(event,'customerAccountModal')">
+<div class="modal-content">
+ <div class="modal-head"><h2 id="customerAccountHeading">Your Account</h2><button class="close" onclick="closeModal('customerAccountModal')">×</button></div>
+ <div id="customerAccountStatus" style="color:var(--muted);line-height:1.7;margin-bottom:14px">Sign in to keep your purchases connected to your account.</div>
+ <a class="btn" id="googleSignInLink" href="/api/auth/google" style="width:100%;text-align:center">Continue with Google</a>
+ <button class="btn secondary" id="customerLogoutButton" onclick="logoutCustomer()" style="width:100%;margin-top:10px;display:none">Sign out</button>
+ <div id="customerOrdersPanel" style="display:none;margin-top:22px">
+  <div class="modal-head" style="margin-bottom:12px"><h3>My Orders</h3><button class="btn secondary small" onclick="refreshCustomerOrders()">Refresh</button></div>
+  <div id="customerOrdersList" style="display:grid;gap:10px"></div>
+ </div>
+</div>
+</div>
+
 <div class="modal" id="detailModal" onclick="outsideClose(event,'detailModal')">
 <div class="modal-content">
 <div class="modal-head"><h2 data-i="productDetails">Product Details</h2><button class="close" onclick="closeModal('detailModal')">×</button></div>
@@ -898,9 +912,75 @@ function readDurationPrices(prefix,base){const o={"1":Math.round(Number(base)*10
 function fillDurationPrices(prefix,map){map=map||{"1":0};for(const d of [3,7,15,30]){const on=Object.prototype.hasOwnProperty.call(map,String(d));$(prefix+"Day"+d+"Enabled").checked=on;$(prefix+"Day"+d+"Price").value=on?(Number(map[String(d)])/100).toFixed(2):""}}
 function showToast(msg){const el=$("toast");el.textContent=msg;translateArabicDom();el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
 
+let currentCustomer=null;
+function openCustomerAccount(){
+ $("customerAccountModal").classList.add("show");
+ loadCustomerSession();
+}
+async function loadCustomerSession(){
+ const status=$("customerAccountStatus"),google=$("googleSignInLink"),logout=$("customerLogoutButton"),orders=$("customerOrdersPanel"),label=$("customerAccountLabel");
+ try{
+  const response=await fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Account service unavailable");
+  currentCustomer=data.authenticated?data.user:null;
+  if(currentCustomer){
+   status.innerHTML='<strong>'+escapeHTML(currentCustomer.name||"ENZO Customer")+'</strong><br>'+escapeHTML(currentCustomer.email);
+   google.style.display="none";logout.style.display="block";orders.style.display="block";
+   label.textContent=language==="ar"?"حسابي":"My Account";
+   await refreshCustomerOrders();
+  }else{
+   status.textContent=language==="ar"?"سجل الدخول بحساب Google لربط مشترياتك بحسابك.":"Sign in with Google to connect your purchases to your account.";
+   google.style.display="flex";logout.style.display="none";orders.style.display="none";
+   label.textContent=language==="ar"?"دخول":"Account";
+  }
+ }catch(error){
+  currentCustomer=null;status.textContent=error.message;google.style.display="flex";logout.style.display="none";orders.style.display="none";
+ }
+}
+async function refreshCustomerOrders(){
+ const list=$("customerOrdersList");if(!list||!currentCustomer)return;
+ list.innerHTML='<p style="color:var(--muted)">Loading your orders...</p>';
+ try{
+  const response=await fetch("/api/account/orders",{credentials:"same-origin",cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Could not load orders");
+  const rows=data.orders||[];
+  list.innerHTML=rows.length?rows.map(order=>{
+   const lines=(order.items||[]).map(item=>{
+    const deliveries=Array.isArray(item.deliveries)?item.deliveries:[];
+    const keys=deliveries.map(delivery=>'<div style="margin-top:5px;padding:7px;border:1px solid #35e6a144;border-radius:8px;color:#8fffc9;overflow-wrap:anywhere"><small>Key: '+escapeHTML(delivery.key)+' · '+(delivery.expiresAt?'Expires '+escapeHTML(new Date(delivery.expiresAt).toLocaleDateString()):'No expiry')+'</small></div>').join("");
+    return '<div style="padding:8px 0;border-top:1px solid var(--border)"><strong>'+escapeHTML(item.product_name)+'</strong> × '+escapeHTML(String(item.quantity))+keys+'</div>';
+   }).join("");
+   return '<article class="admin-box" style="padding:13px;margin:0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(order.id.slice(0,8).toUpperCase())+'</strong><span style="color:var(--green)">'+escapeHTML(order.status.toUpperCase())+'</span></div><small style="color:var(--muted)">'+escapeHTML(new Date(order.createdAt).toLocaleString())+' · '+escapeHTML(Number(order.amount).toFixed(2))+' '+escapeHTML(order.currency)+'</small>'+lines+'</article>';
+  }).join(""):'<p style="color:var(--muted)">No orders linked to this account yet. Sign in before checkout so new purchases appear here.</p>';
+ }catch(error){list.textContent=error.message}
+}
+async function logoutCustomer(){
+ try{await fetch("/api/auth/session",{method:"DELETE",credentials:"same-origin",cache:"no-store"})}catch(error){}
+ currentCustomer=null;await loadCustomerSession();
+}
+function handleCustomerAuthReturn(){
+ const params=new URLSearchParams(location.search),status=params.get("auth");
+ if(!status)return;
+ const messages={
+  success:"Google account connected successfully.",
+  google_not_configured:"Google sign-in needs Client ID and Client Secret in Vercel.",
+  google_cancelled:"Google sign-in was cancelled.",
+  google_state_error:"Sign-in expired or could not be verified. Please try again.",
+  google_email_unverified:"Google did not provide a verified email address.",
+  google_failed:"Google sign-in failed. Please try again."
+ };
+ showToast(messages[status]||"Account sign-in could not be completed.");
+ history.replaceState({},document.title,location.pathname+location.hash);
+ if(status!=="success")$("customerAccountModal").classList.add("show");
+ loadCustomerSession();
+}
+
+
 /* Arabic UI coverage for static and dynamically rendered interface text. */
 const AR_UI_TEXT={
-"Website Analytics":"تحليلات الموقع","Refresh":"تحديث","Total visitors":"إجمالي الزوار","Today's visitors":"زوار اليوم","Page views":"مشاهدات الصفحات","Active now":"نشطون الآن",
+"Account":"الحساب","My Account":"حسابي","Your Account":"حسابك","Continue with Google":"المتابعة باستخدام Google","My Orders":"طلباتي","Sign out":"تسجيل الخروج","Website Analytics":"تحليلات الموقع","Refresh":"تحديث","Total visitors":"إجمالي الزوار","Today's visitors":"زوار اليوم","Page views":"مشاهدات الصفحات","Active now":"نشطون الآن",
 "Anonymous visitor statistics. Active means seen in the last 5 minutes.":"إحصائيات زوار مجهولة. يُعتبر الزائر نشطاً إذا زار الموقع خلال آخر 5 دقائق.",
 "Add New Product":"إضافة منتج جديد","Key duration prices (MAD)":"أسعار مدة المفتاح (بالدرهم)","1 day(s)":"يوم واحد","3 day(s)":"3 أيام","7 day(s)":"7 أيام","15 day(s)":"15 يوماً","30 day(s)":"30 يوماً",
 "Uses price above":"استخدم السعر أعلاه","Price in MAD":"السعر بالدرهم المغربي","Product name":"اسم المنتج","Product emoji":"رمز المنتج","Product code e.g. ENZO-001":"رمز المنتج مثال ENZO-001",
@@ -1284,7 +1364,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();trackSiteVisit();loadStoreProducts();initializeCurrency();initializeAdSense();checkOrderDelivery();restoreAdminSession();
+if(!translations[language])language="en";applyLanguage();trackSiteVisit();loadStoreProducts();initializeCurrency();initializeAdSense();checkOrderDelivery();restoreAdminSession();loadCustomerSession();handleCustomerAuthReturn();
 const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("motion-visible");motionObserver.unobserve(entry.target)}}),{threshold:.12}):null;
 if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
 
