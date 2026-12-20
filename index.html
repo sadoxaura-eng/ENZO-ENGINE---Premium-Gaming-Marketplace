@@ -486,7 +486,7 @@ main{padding:0 14px}
 <div class="admin-box">
 <h3 data-i="addProduct">➕ Add New Product</h3>
 <div class="admin-grid">
-<input id="newName" placeholder="Product name">
+<input id="newName" maxlength="50" placeholder="Product name">
 <input id="newPrice" type="number" min="10" step="0.01" placeholder="Price in MAD" title="Enter price in Moroccan dirhams (MAD)"><small style="grid-column:1/-1;color:var(--muted);font-size:12px">Enter the actual price in MAD. Customer display currency is converted separately; checkout stays in MAD.</small>
 <div id="newDurationPricing" style="grid-column:1/-1;border:1px solid var(--border);border-radius:12px;padding:12px"><strong>Key duration prices (MAD)</strong><small style="display:block;color:var(--muted);margin:5px 0 10px">1 day is enabled by default. Enable other durations and set their prices when available.</small><label style="display:flex;align-items:center;gap:9px;margin:8px 0;color:var(--muted)"><input id="newDay1Enabled" type="checkbox" style="width:auto" checked disabled> 1 day(s) <input id="newDay1Price" type="number" min="10" step="0.01" placeholder="Uses price above" disabled style="width:130px;margin-left:auto"></label><label style="display:flex;align-items:center;gap:9px;margin:8px 0;color:var(--muted)"><input id="newDay3Enabled" type="checkbox" style="width:auto" > 3 day(s) <input id="newDay3Price" type="number" min="10" step="0.01" placeholder="Price in MAD"  style="width:130px;margin-left:auto"></label><label style="display:flex;align-items:center;gap:9px;margin:8px 0;color:var(--muted)"><input id="newDay7Enabled" type="checkbox" style="width:auto" > 7 day(s) <input id="newDay7Price" type="number" min="10" step="0.01" placeholder="Price in MAD"  style="width:130px;margin-left:auto"></label><label style="display:flex;align-items:center;gap:9px;margin:8px 0;color:var(--muted)"><input id="newDay15Enabled" type="checkbox" style="width:auto" > 15 day(s) <input id="newDay15Price" type="number" min="10" step="0.01" placeholder="Price in MAD"  style="width:130px;margin-left:auto"></label><label style="display:flex;align-items:center;gap:9px;margin:8px 0;color:var(--muted)"><input id="newDay30Enabled" type="checkbox" style="width:auto" > 30 day(s) <input id="newDay30Price" type="number" min="10" step="0.01" placeholder="Price in MAD"  style="width:130px;margin-left:auto"></label></div>
 <select id="newCategory">
@@ -567,7 +567,7 @@ main{padding:0 14px}
 <div class="modal-content">
 <div class="modal-head"><h2>Edit Product</h2><button class="close" onclick="closeModal('editProductModal')">×</button></div>
 <input type="hidden" id="editProductId"><div class="admin-grid">
-<input id="editName" placeholder="Product name"><input id="editCode" maxlength="40" placeholder="Product code">
+<input id="editName" maxlength="50" placeholder="Product name"><input id="editCode" maxlength="40" placeholder="Product code">
 <input id="editPrice" type="number" min="0" step="0.01" placeholder="Price in MAD"><input id="editEmoji" maxlength="8" placeholder="Emoji">
 <select id="editCategory"><option>Apps</option><option>Gaming</option><option>Tools</option><option>Other</option></select>
 <select id="editType"><option value="apk">APK Download</option><option value="update">Update</option><option value="link">External Link</option><option value="key">Paid Key</option></select>
