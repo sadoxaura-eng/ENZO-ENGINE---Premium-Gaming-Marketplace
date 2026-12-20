@@ -693,7 +693,8 @@ $("productCount").textContent=products.length+" products";
 $("products").innerHTML=list.length?list.map(p=>{
 const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
-const action=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'<button class="btn small" onclick="addToCart(\''+p.id+'\')">'+tr("addCart")+'</button>';
+const download=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
+const action='<button class="btn small" onclick="buyNow(\''+p.id+'\')">🛒 Buy Now</button>';
 return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+action+'</div></div></article>';
 }).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
 }
@@ -703,12 +704,13 @@ const response=await fetch("/api/products",{cache:"no-store"});
 const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Store unavailable");
 products=(data.products||[]).filter(validProduct);
-cart=cart.filter(item=>products.some(p=>p.id===item.id&&p.deliveryType==="key"));
+cart=cart.filter(item=>products.some(p=>p.id===item.id));
 renderProducts();renderCart();
 }catch(error){console.warn("Store products could not load:",error.message);products=[];renderProducts();renderCart()}
 }
 function setCategory(v,btn){currentCategory=v;document.querySelectorAll(".category-btn").forEach(x=>x.classList.toggle("active",x===btn));renderProducts()}
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p||p.deliveryType!=="key")return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({id,qty:1});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({id,qty:1});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
+function buyNow(id){addToCart(id);openCart()}
 function renderCart(){cart=cart.filter(x=>products.some(p=>p.id===x.id));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartList").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-row"><span class="emoji">'+escapeHTML(p.emoji||"🎮")+'</span><div class="info"><strong>'+escapeHTML(p.name)+'</strong><small>'+x.qty+' × '+money(p.price)+'</small></div><button class="btn danger small" onclick="removeFromCart(\''+x.id+'\')">×</button></div>'}).join(""):'<p>'+ (language==="ar"?"السلة فارغة":"Your cart is empty")+'</p>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0));save(STORAGE.cart,cart)}
 function removeFromCart(id){cart=cart.filter(x=>x.id!==id);save(STORAGE.cart,cart);renderCart()}
 function openCart(){$("cartModal").classList.add("show");renderCart()}
@@ -718,7 +720,8 @@ function showDetails(id){
 const p=products.find(x=>x.id===id);if(!p)return;
 const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
-const action=direct?'<a class="btn" style="width:100%;margin-top:18px" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'<button class="btn" style="width:100%;margin-top:18px" onclick="addToCart(\''+p.id+'\');closeModal(\'detailModal\')">'+tr("addCart")+'</button>';
+const download=direct?'<a class="btn" style="width:100%;margin-top:12px" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
+const action='<button class="btn" style="width:100%;margin-top:18px" onclick="buyNow(\''+p.id+'\');closeModal(\'detailModal\')">🛒 Buy Now</button>';
 $("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p><strong class="price">'+money(p.price)+'</strong>'+action;
 $("detailModal").classList.add("show");
 }
@@ -832,7 +835,7 @@ const order=new URLSearchParams(location.search).get("order");if(!order)return;
 try{const r=await fetch("/api/order?order="+encodeURIComponent(order),{cache:"no-store"}),d=await r.json().catch(()=>({}));
 if(r.status===202){showToast("Payment is being verified. Refresh this page shortly.");return}
 if(!r.ok)throw new Error(d.error||"Could not load order");
-if(!d.keys?.length){showToast("Payment confirmed. Key delivery is being retried; refresh shortly.");return}
+if(!d.keys?.length){showToast("Payment confirmed successfully.");return}
 const text=d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+" | Expiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\n");
 alert("ENZO ENGINE — Your purchased keys\\n\\n"+d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+"\nExpiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\n\n"));
 try{await navigator.clipboard.writeText(d.keys.map(k=>k.key_value).join("\n"));showToast("Your keys were copied");}catch{}
