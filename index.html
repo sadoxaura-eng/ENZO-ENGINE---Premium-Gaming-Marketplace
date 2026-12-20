@@ -387,6 +387,15 @@ main{padding:0 14px}
 <option value="Other" data-i="other">Other</option>
 </select>
 <input id="newEmoji" maxlength="8" placeholder="Product emoji">
+<input id="newCode" maxlength="40" placeholder="Product code e.g. ENZO-001">
+<select id="newType">
+<option value="apk">APK Download</option>
+<option value="update">Update</option>
+<option value="link">External Link</option>
+<option value="key">Paid Key</option>
+</select>
+<input id="newUrl" type="url" placeholder="HTTPS download / Telegram URL">
+<label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px"><input id="newMaintenance" type="checkbox" style="width:auto"> Under maintenance</label>
 <textarea id="newDescription" placeholder="Product description"></textarea>
 </div>
 <button class="btn" style="margin-top:14px" onclick="addProduct()" data-i="addButton">Add Product</button>
@@ -535,18 +544,36 @@ $("newName").placeholder=language==="ar"?"اسم المنتج":"Product name";
 $("newPrice").placeholder=language==="ar"?"السعر بالدرهم المغربي":"Price (MAD)";
 $("newEmoji").placeholder=language==="ar"?"رمز المنتج":"Product emoji";
 $("newDescription").placeholder=language==="ar"?"وصف المنتج":"Product description";
+$("newCode").placeholder=language==="ar"?"رمز المنتج مثال ENZO-001":"Product code e.g. ENZO-001";
+$("newUrl").placeholder=language==="ar"?"رابط تحميل APK أو Telegram (HTTPS)":"HTTPS download / Telegram URL";
 document.querySelectorAll(".category-btn").forEach(btn=>{const k=btn.dataset.i||"";btn.textContent=tr(k)});
 renderProducts();renderCart();if(adminUnlocked)renderAdmin();
 }
 function setLanguage(v){language=translations[v]?v:"en";save(STORAGE.language,language);applyLanguage()}
 function renderProducts(){
-const q=$("search").value.trim().toLowerCase();let list=products.filter(p=>(currentCategory==="All"||p.category===currentCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));
+const q=$("search").value.trim().toLowerCase();
+let list=products.filter(p=>(currentCategory==="All"||p.category===currentCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));
 const sort=$("sort").value;if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);if(sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
 $("productCount").textContent=products.length+" products";
-$("products").innerHTML=list.length?list.map(p=>'<article class="product"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions"><button class="btn small" onclick="addToCart(\''+p.id+'\')">'+tr("addCart")+'</button></div></div></article>').join(""):'<div class="empty">'+tr("noProducts")+'</div>';
+$("products").innerHTML=list.length?list.map(p=>{
+const direct=["apk","update","link"].includes(p.deliveryType);
+const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
+const action=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'<button class="btn small" onclick="addToCart(\''+p.id+'\')">'+tr("addCart")+'</button>';
+return '<article class="product"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+action+'</div></div></article>';
+}).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
+}
+async function loadStoreProducts(){
+try{
+const response=await fetch("/api/products",{cache:"no-store"});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Store unavailable");
+products=(data.products||[]).filter(validProduct);
+cart=cart.filter(item=>products.some(p=>p.id===item.id&&p.deliveryType==="key"));
+renderProducts();renderCart();
+}catch(error){console.warn("Store products could not load:",error.message);products=[];renderProducts();renderCart()}
 }
 function setCategory(v,btn){currentCategory=v;document.querySelectorAll(".category-btn").forEach(x=>x.classList.toggle("active",x===btn));renderProducts()}
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({id,qty:1});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p||p.deliveryType!=="key")return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({id,qty:1});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
 function renderCart(){cart=cart.filter(x=>products.some(p=>p.id===x.id));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartList").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-row"><span class="emoji">'+escapeHTML(p.emoji||"🎮")+'</span><div class="info"><strong>'+escapeHTML(p.name)+'</strong><small>'+x.qty+' × '+money(p.price)+'</small></div><button class="btn danger small" onclick="removeFromCart(\''+x.id+'\')">×</button></div>'}).join(""):'<p>'+ (language==="ar"?"السلة فارغة":"Your cart is empty")+'</p>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0));save(STORAGE.cart,cart)}
 function removeFromCart(id){cart=cart.filter(x=>x.id!==id);save(STORAGE.cart,cart);renderCart()}
 function openCart(){$("cartModal").classList.add("show");renderCart()}
@@ -623,20 +650,32 @@ if(!response.ok)throw new Error(data.error||"Could not load products");
 const rows=data.products||[];
 $("adminProducts").innerHTML=rows.length?rows.map(p=>{
 const price=(Number(p.price_minor)/100).toFixed(2)+" MAD";
-const status=p.is_active?"Active":(p.file_ready?"Inactive":"Waiting for private file");
-return '<div class="admin-item"><div><strong>'+escapeHTML(p.name)+'</strong><br><small>'+price+' · '+escapeHTML(p.category)+' · '+status+'</small></div><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Deactivate</button></div>';
+const status=p.is_maintenance?"Under maintenance":(p.is_active?"Active":(p.delivery_type==="key"?"Waiting for secure key inventory":"Inactive"));
+return '<div class="admin-item"><div><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+'</small><br><button class="btn small secondary" style="margin-top:7px" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button></div><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Deactivate</button></div>';
 }).join(""):"<p>No database products yet.</p>";
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
 async function addProduct(){
 const name=$("newName").value.trim(),price=Number($("newPrice").value);
-if(!name||$("newPrice").value===""||!Number.isFinite(price)||price<10){showToast(language==="ar"?"أدخل الاسم والسعر (10 دراهم على الأقل)":"Enter a name and price of at least 10 MAD");return}
-const payload={id:"prod_"+Date.now(),name,priceMinor:Math.round(price*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim()};
+const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deliveryUrl=$("newUrl").value.trim();
+const isMaintenance=$("newMaintenance").checked;
+if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(price)||price<0){showToast("Enter product name, unique code and valid price");return}
+if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
+if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Add a valid HTTPS download or Telegram link");return}
+if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
+const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(price*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance};
 try{
 const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Could not save product");
-$("newName").value="";$("newPrice").value="";$("newEmoji").value="";$("newDescription").value="";
-await renderAdmin();showToast(language==="ar"?"تحفظ المنتج في قاعدة البيانات، لكنه غير نشط حتى رفع الملف":"Product saved to database; inactive until its private file is uploaded.");
+$("newName").value="";$("newPrice").value="";$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;
+await renderAdmin();await loadStoreProducts();showToast(data.message||"Product saved");
+}catch(error){showToast(error.message)}
+}
+async function toggleMaintenance(id,isMaintenance){
+try{
+const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id,isMaintenance})});
+const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Could not update status");
+await renderAdmin();await loadStoreProducts();showToast(isMaintenance?"Product is under maintenance":"Product is available");
 }catch(error){showToast(error.message)}
 }
 async function deleteProduct(id){
@@ -652,7 +691,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();renderProducts();renderCart();
+if(!translations[language])language="en";applyLanguage();loadStoreProducts();
 </script>
 </body>
 </html>
