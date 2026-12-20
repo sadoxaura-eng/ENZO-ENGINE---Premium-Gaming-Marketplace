@@ -478,7 +478,7 @@ main{padding:0 14px}
 <h3 data-i="addProduct">➕ Add New Product</h3>
 <div class="admin-grid">
 <input id="newName" placeholder="Product name">
-<input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (MAD)">
+<input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (USD)" title="Entered in USD; saved and charged in MAD at 1 USD = 10.33 MAD"><small style="grid-column:1/-1;color:var(--muted);font-size:12px">Price in USD · converted to MAD for checkout (1 USD ≈ 10.33 MAD)</small>
 <select id="newCategory">
 <option value="Apps" data-i="apps">Apps</option>
 <option value="Gaming" data-i="gaming">Gaming</option>
@@ -808,16 +808,16 @@ return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
 async function addProduct(){
-const name=$("newName").value.trim(),price=Number($("newPrice").value);
+const name=$("newName").value.trim(),priceUsd=Number($("newPrice").value),priceMad=priceUsd*10.33;
 const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deliveryUrl=$("newUrl").value.trim();
 const isMaintenance=$("newMaintenance").checked;
 const keys=deliveryType==="key"?$("newKeys").value.split(/\r?\n/).map(k=>k.trim()).filter(Boolean):[];
 const validityDays=Number($("newValidity").value);
-if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(price)||price<0){showToast("Enter product name, unique code and valid price");return}
+if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(priceUsd)||priceUsd<0||!Number.isFinite(priceMad)){showToast("Enter product name, unique code and valid USD price");return}
 if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
 if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Add a valid HTTPS download or Telegram link");return}
-if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
-const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(price*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance,keys,validityDays};
+if(deliveryType==="key"&&priceMad<10){showToast("Paid key price must be at least 10 MAD (about 0.97 USD)");return}
+const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(priceUsd*10.33*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance,keys,validityDays};
 try{
 const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Could not save product");
