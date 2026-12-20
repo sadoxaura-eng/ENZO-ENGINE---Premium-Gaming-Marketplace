@@ -2,14 +2,22 @@ import { handleUpload } from "@vercel/blob/client";
 import { isAdminRequest } from "../../lib/admin-auth.js";
 
 export default async function handler(req, res) {
+  const tokenEntry = Object.entries(process.env).find(([key, value]) => /(?:^|_)BLOB_READ_WRITE_TOKEN$/.test(key) && value);
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN || tokenEntry?.[1];
+  const tokenVariable = process.env.BLOB_READ_WRITE_TOKEN ? "BLOB_READ_WRITE_TOKEN" : (tokenEntry?.[0] || null);
+
+  // Safe preflight: report configuration state without ever returning the secret.
+  if (req.method === "GET") {
+    if (!isAdminRequest(req)) return res.status(401).json({ error: "Admin session expired. Log in again." });
+    if (!blobToken) return res.status(503).json({ error: "No Blob read-write token is available to this deployment. Check the Blob connection and its read-write token environment variable." });
+    return res.status(200).json({ ok: true, tokenVariable });
+  }
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (!isAdminRequest(req)) return res.status(401).json({ error: "Unauthorized" });
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN ||
-    Object.entries(process.env).find(([key, value]) => /_BLOB_READ_WRITE_TOKEN$/.test(key) && value)?.[1];
-
   if (!blobToken) {
     return res.status(503).json({ error: "Blob read-write token is missing. Reconnect the Blob store and add its read-write token to this Vercel project." });
   }
