@@ -57,7 +57,11 @@ export default async function handler(req, res) {
       if (!Number.isSafeInteger(unitPriceMinor) || unitPriceMinor < 1000) return jsonError(res,400,"Invalid product price");
       lineItems.push({product:p,quantity,validityDays:p.delivery_type==="key"?days:null,unitPriceMinor});
     }
-    if (lineItems.some(line => line.product.delivery_type === "key" && Number(line.product.keys_available) < line.quantity)) {
+    const requestedKeys = new Map();
+    for (const line of lineItems) if (line.product.delivery_type === "key") {
+      requestedKeys.set(line.product.id, (requestedKeys.get(line.product.id) || 0) + line.quantity);
+    }
+    if (products.some(p => p.delivery_type === "key" && Number(p.keys_available) < (requestedKeys.get(p.id) || 0))) {
       return jsonError(res, 409, "Not enough keys in stock for one or more products");
     }
     if (products.some(p => p.currency !== "MAD")) {
