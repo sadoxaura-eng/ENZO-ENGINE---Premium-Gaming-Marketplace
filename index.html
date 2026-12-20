@@ -389,6 +389,37 @@ main{padding:0 14px}
 @media(max-width:760px){.hero-character{width:clamp(220px,68vw,310px);height:clamp(270px,80vw,370px)}}
 @media(prefers-reduced-motion:reduce){.hero-character .anime-body,.hero-character .anime-head,.hero-character .anime-hair,.hero-character .anime-energy,.hero-character .anime-eyes,.intro-character .anime-body,.intro-character .anime-head,.intro-character .anime-hair,.intro-character .anime-energy,.intro-character .anime-eyes{animation:none!important}}
 
+
+/* HARD OVERRIDE: clean pink identity, remove every legacy anime selector */
+.intro-character,.hero-character,.anime-body,.anime-head,.anime-hair,.anime-energy,.anime-eyes,
+[class*="anime"],svg[aria-label*="anime" i]{display:none!important;visibility:hidden!important;opacity:0!important}
+.hero-visual{display:grid!important}
+:root{--bg:#100710;--panel:#1b101b;--panel2:#281526;--purple:#ff3da9;--blue:#ff8bc8;--text:#fff7fb;--muted:#d0afc1;--border:#63364f;--green:#ff9bce}
+body{background:#100710!important;color:#fff7fb!important}
+body:before{background:radial-gradient(circle at 15% 12%,rgba(255,55,164,.24),transparent 36%),radial-gradient(circle at 88% 44%,rgba(255,74,190,.18),transparent 39%)!important}
+body:after{background:radial-gradient(ellipse at 15% 30%,rgba(255,58,165,.2),transparent 30%),radial-gradient(ellipse at 85% 65%,rgba(255,63,190,.16),transparent 32%)!important}
+header{background:rgba(16,7,16,.96)!important;border-bottom:1px solid rgba(255,130,194,.25)!important}
+.brand{display:inline-flex;align-items:center;gap:6px;font-size:21px!important;font-weight:1000!important;letter-spacing:.8px!important;white-space:nowrap;color:#fff!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 7px rgba(255,120,190,.45)!important;filter:none!important;animation:none!important}
+.brand .brand-enzo{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.brand .brand-engine{color:#ff79bd!important;-webkit-text-fill-color:#ff79bd!important;text-shadow:0 0 9px rgba(255,77,171,.55)!important}
+.intro-logo{font-size:clamp(35px,9vw,75px)!important;font-weight:1000!important;letter-spacing:2px!important;color:#fff!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 8px rgba(255,122,191,.65),0 0 24px rgba(255,53,166,.38)!important;filter:none!important;animation:pulse 2.5s ease-in-out infinite!important}
+#intro{background:radial-gradient(ellipse at 50% 42%,#42152f 0%,#1b0c1b 50%,#09050b 100%)!important}
+#intro:before,#intro:after{border-color:rgba(255,116,190,.4)!important;box-shadow:0 0 65px rgba(255,65,170,.18),inset 0 0 60px rgba(255,65,170,.12)!important}
+.intro-slash{background:linear-gradient(transparent,#ff65b8,#fff,transparent)!important;box-shadow:0 0 18px #ff65b8!important}
+.intro-sub,.intro-percent{color:#ffe3f1!important;text-shadow:0 0 10px rgba(255,90,180,.4)!important}
+.loader{background:#32182c!important;box-shadow:0 0 18px rgba(255,66,169,.25)!important}
+.loader span{background:linear-gradient(90deg,#ffd2e8,#ff4da9,#ff9bd0)!important}
+.product{border-color:#6e3b59!important;box-shadow:0 8px 28px #0008,0 0 20px rgba(255,61,169,.1)!important}
+.product:hover{border-color:#ff8bc8!important;box-shadow:0 12px 35px #0009,0 0 26px rgba(255,61,169,.3)!important}
+.btn{background:linear-gradient(110deg,#ff459f,#df36ad)!important;box-shadow:0 0 14px rgba(255,67,164,.25)!important}
+.btn:hover{box-shadow:0 0 24px rgba(255,67,164,.58)!important}
+.btn.secondary,.category-btn,.favorites-toggle{background:#2a1728!important;border-color:#82445f!important;color:#fff0f7!important}
+.category-btn.active,.category-btn:hover,.favorites-toggle.active{background:rgba(255,57,163,.2)!important;border-color:#ff83c2!important}
+select,.field,input,textarea{background:#291728!important;color:#fff5fa!important;border-color:#75415c!important}
+.stat,.admin-box,.modal-content{background:linear-gradient(145deg,#2a1728,#170d18)!important;border-color:#75415c!important}
+.price,.stat strong{color:#ffacd4!important}
+@media(max-width:760px){.brand{font-size:17px!important;letter-spacing:.4px!important}.hero-visual{display:grid!important}}
+
 </style>
   <link rel="stylesheet" href="./enzo-visual-fx.css">
 </head>
@@ -405,7 +436,7 @@ main{padding:0 14px}
 
 <header>
 <nav class="nav">
-<a class="brand" href="#home" onclick="secretAdminAccess(event)">ENZO ENGINE</a>
+<a class="brand" href="#home" onclick="secretAdminAccess(event)"><span class="brand-enzo">ENZO</span><span class="brand-engine">ENGINE</span></a>
 <div class="navlinks">
 <a href="#home" data-i="home">Home</a>
 <a href="#marketplace" data-i="market">Marketplace</a>
@@ -563,7 +594,7 @@ main{padding:0 14px}
 <footer id="support">
 <div class="footer-inner">
 <div>
-<a class="brand" href="#home">ENZO ENGINE</a>
+<a class="brand" href="#home"><span class="brand-enzo">ENZO</span><span class="brand-engine">ENGINE</span></a>
 <p data-i="footerText">Premium digital gaming marketplace.</p>
 <p>© <span id="year"></span> ENZO ENGINE. <span data-i="rights">All rights reserved.</span></p>
 </div>
