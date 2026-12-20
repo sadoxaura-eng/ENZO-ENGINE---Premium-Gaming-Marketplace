@@ -597,9 +597,9 @@ async function toggleEnzoMusic(){
   if(typeof showToast==="function")showToast("Tap MUSIC again to start audio");
  }
 }
-audio.addEventListener("pause",()=>setMusicButton(false));
-audio.addEventListener("play",()=>setMusicButton(true));
-}
+const backgroundAudio=document.getElementById("backgroundMusic");
+backgroundAudio.addEventListener("pause",()=>setMusicButton(false));
+backgroundAudio.addEventListener("play",()=>setMusicButton(true));
 const STORAGE={
 products:"enzo_engine_products_v4",
 cart:"enzo_engine_cart_v4",
