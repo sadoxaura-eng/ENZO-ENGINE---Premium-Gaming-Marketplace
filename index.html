@@ -305,6 +305,13 @@ transition:.3s;box-shadow:0 15px 50px #0007;max-width:90%;text-align:center;font
 @media(max-width:680px){.music-toggle{right:12px;bottom:12px;padding:10px 12px;font-size:10px}.gata-player{right:12px;bottom:64px;width:220px;height:124px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Google AdSense responsive placements */
+.ad-slot{display:none;width:100%;max-width:970px;min-height:90px;margin:26px auto 34px;padding:10px;border:1px dashed #292943;border-radius:14px;background:#11111f55;overflow:hidden;text-align:center}
+.ad-slot.is-configured{display:block}
+.ad-slot ins{display:block;min-width:250px;min-height:90px;width:100%;color:var(--muted)}
+.ad-caption{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:8px}
+@media(max-width:680px){.ad-slot{min-height:100px;margin:18px auto 24px;padding:6px}.ad-slot ins{min-height:90px}}
 [dir="rtl"] .hero:after{right:auto;left:5%}
 [dir="rtl"] .hero:before{right:auto;left:calc(5% + 60px)}
 [dir="rtl"] .cart-count{right:auto;left:-7px}
@@ -446,6 +453,8 @@ main{padding:0 14px}
 <div class="stat"><strong>ENZO</strong><span data-i="premium">Premium Experience</span></div>
 </section>
 
+<div class="ad-slot" id="adSlotTop" aria-label="Advertisement"><div class="ad-caption">ADVERTISEMENT</div><ins class="adsbygoogle" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
+
 <section class="section" id="marketplace">
 <div class="section-heading">
 <div>
@@ -482,6 +491,7 @@ main{padding:0 14px}
 <button class="category-btn" data-i="other" onclick="setCategory('Other',this)">Other</button>
 </div>
 <button class="favorites-toggle" id="favoritesToggle" onclick="toggleFavoritesView()">♡ My Wishlist</button><div class="products" id="products"></div>
+<div class="ad-slot" id="adSlotBottom" aria-label="Advertisement"><div class="ad-caption">ADVERTISEMENT</div><ins class="adsbygoogle" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
 </section>
 
 <section class="section" id="adminPanel">
@@ -641,6 +651,23 @@ async function toggleEnzoMusic(){
 const backgroundAudio=document.getElementById("backgroundMusic");
 backgroundAudio.addEventListener("pause",()=>setMusicButton(false));
 backgroundAudio.addEventListener("play",()=>setMusicButton(true));
+// Google AdSense: replace these placeholders with the IDs from your AdSense account.
+const ADSENSE_CONFIG={client:"",topSlot:"",bottomSlot:""};
+function initializeAdSense(){
+ const {client,topSlot,bottomSlot}=ADSENSE_CONFIG;
+ if(!/^ca-pub-\\d{16}$/.test(client)||!/^\\d+$/.test(topSlot)||!/^\\d+$/.test(bottomSlot))return;
+ const slots=[["adSlotTop",topSlot],["adSlotBottom",bottomSlot]];
+ const script=document.createElement("script");script.async=true;
+ script.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(client);
+ script.crossOrigin="anonymous";
+ script.onload=()=>slots.forEach(([id,slot])=>{
+  const wrap=document.getElementById(id),unit=wrap?.querySelector("ins.adsbygoogle");if(!wrap||!unit)return;
+  unit.setAttribute("data-ad-client",client);unit.setAttribute("data-ad-slot",slot);wrap.classList.add("is-configured");
+  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(error){console.warn("AdSense slot unavailable",error)}
+ });
+ document.head.appendChild(script);
+}
+
 const STORAGE={
 products:"enzo_engine_products_v4",
 cart:"enzo_engine_cart_v4",
@@ -1046,7 +1073,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();checkOrderDelivery();restoreAdminSession();
+if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();initializeAdSense();checkOrderDelivery();restoreAdminSession();
 const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("motion-visible");motionObserver.unobserve(entry.target)}}),{threshold:.12}):null;
 if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
 
