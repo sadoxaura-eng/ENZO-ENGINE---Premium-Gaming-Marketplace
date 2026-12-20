@@ -652,7 +652,7 @@ const backgroundAudio=document.getElementById("backgroundMusic");
 backgroundAudio.addEventListener("pause",()=>setMusicButton(false));
 backgroundAudio.addEventListener("play",()=>setMusicButton(true));
 // Google AdSense: replace these placeholders with the IDs from your AdSense account.
-const ADSENSE_CONFIG={client:"",topSlot:"",bottomSlot:""};
+const ADSENSE_CONFIG={client:"ca-pub-5783346037543103",topSlot:"",bottomSlot:""};
 function initializeAdSense(){
  const {client,topSlot,bottomSlot}=ADSENSE_CONFIG;
  if(!/^ca-pub-\\d{16}$/.test(client)||!/^\\d+$/.test(topSlot)||!/^\\d+$/.test(bottomSlot))return;
