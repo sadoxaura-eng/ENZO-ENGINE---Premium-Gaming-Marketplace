@@ -695,7 +695,7 @@ const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
 const download=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
 const action='<button class="btn small" onclick="buyNow(\''+p.id+'\')">🛒 Buy Now</button>';
-return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+action+'</div></div></article>';
+return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+download+action+'</div></div></article>';
 }).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
 }
 async function loadStoreProducts(){
