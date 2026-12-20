@@ -1,5 +1,6 @@
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { getDb, ensureSchema } from "../lib/db.js";
+import { getCustomerFromRequest } from "../lib/customer-auth.js";
 
 function jsonError(res, status, message) {
   return res.status(status).json({ error: message });
@@ -35,6 +36,8 @@ export default async function handler(req, res) {
     const ids = [...new Set([...quantities.keys()].map(key => key.split(":")[0]))];
     const sql = getDb();
     await ensureSchema(sql);
+    const customer = await getCustomerFromRequest(req, sql);
+    const customerEmail = customer?.email || null;
     const products = await sql`
       SELECT id, name, price_minor, currency, delivery_type, is_maintenance, validity_days, key_duration_prices,
         (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') AS keys_available
@@ -77,8 +80,8 @@ export default async function handler(req, res) {
     const accessToken = randomBytes(32).toString("hex");
     const accessTokenHash = createHash("sha256").update(accessToken).digest("hex");
     await sql`
-      INSERT INTO orders (id, amount_minor, currency, status, access_token_hash)
-      VALUES (${orderId}, ${amountMinor}, 'MAD', 'pending', ${accessTokenHash})
+      INSERT INTO orders (id, amount_minor, currency, status, access_token_hash, customer_email)
+      VALUES (${orderId}, ${amountMinor}, 'MAD', 'pending', ${accessTokenHash}, ${customerEmail})
     `;
     for (const line of lineItems) {
       await sql`
