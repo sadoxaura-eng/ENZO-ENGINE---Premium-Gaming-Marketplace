@@ -250,6 +250,41 @@ background:#202038;border:1px solid var(--border);color:white;
 padding:13px 20px;border-radius:10px;z-index:99999;
 transition:.3s;box-shadow:0 15px 50px #0007;max-width:90%;text-align:center;font-size:13px}
 .toast.show{transform:translate(-50%,0)}
+
+/* ENZO ENGINE cinematic interior motion */
+@keyframes eeRise{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes eeGlow{0%,100%{box-shadow:0 0 0 #24c8ff00}50%{box-shadow:0 0 28px #24c8ff24}}
+@keyframes eeShimmer{to{background-position:220% center}}
+@keyframes eePulse{50%{filter:drop-shadow(0 0 13px #24c8ff99)}}
+.hero-content{animation:eeRise .9s cubic-bezier(.2,.8,.2,1) both}
+.hero .eyebrow{animation:eeRise .7s .12s both}.hero h1{animation:eeRise .8s .2s both}
+.hero p{animation:eeRise .8s .3s both}.hero-buttons{animation:eeRise .8s .42s both}
+.hero:after{animation:rotate 18s linear infinite,eeGlow 4s ease-in-out infinite}
+.stat{animation:eeRise .7s both,eeGlow 5s ease-in-out infinite}
+.stat:nth-child(2){animation-delay:.12s,.8s}.stat:nth-child(3){animation-delay:.24s,1.6s}
+.section-heading{animation:eeRise .7s both}
+.product{animation:eeRise .65s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index,0)*75ms)}
+.product-art{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s}
+.product:hover .product-art{transform:scale(1.08);filter:drop-shadow(0 0 15px #24c8ff66)}
+.product h3{transition:color .25s}.product:hover h3{color:var(--blue)}
+.product:hover{animation:eeGlow 2.2s ease-in-out infinite}
+.btn:active,.category-btn:active{transform:scale(.96)}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,#ffffff24,transparent);transform:translateX(-130%);transition:transform .55s}
+.btn:hover:after{transform:translateX(130%)}
+.admin-box,.admin-item{animation:eeRise .55s both}
+.modal.show .modal-content{animation:eeModalIn .32s cubic-bezier(.16,1,.3,1) both}
+@keyframes eeModalIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+#support .footer-inner{animation:eeRise .7s both}
+.brand{background-size:220%;animation:eeShimmer 5s linear infinite}
+.music-toggle{position:fixed;right:18px;bottom:20px;z-index:10000;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #24c8ff88;border-radius:30px;background:linear-gradient(110deg,#15152bf2,#252044f2);color:#dffaff;font-size:11px;font-weight:900;letter-spacing:1.4px;box-shadow:0 0 22px #24c8ff30;backdrop-filter:blur(12px);cursor:pointer;transition:.25s}
+.music-toggle:hover{transform:translateY(-3px);box-shadow:0 0 30px #24c8ff66}
+.music-toggle.playing{border-color:#a77bff;box-shadow:0 0 25px #925cff66;animation:eePulse 2s infinite}
+.motion-watch{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.motion-watch.motion-visible{opacity:1;transform:translateY(0)}
+@media(max-width:680px){.music-toggle{right:12px;bottom:12px;padding:10px 12px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 [dir="rtl"] .hero:after{right:auto;left:5%}
 [dir="rtl"] .hero:before{right:auto;left:calc(5% + 60px)}
 [dir="rtl"] .cart-count{right:auto;left:-7px}
@@ -528,10 +563,43 @@ main{padding:0 14px}
 </div>
 
 <div class="toast" id="toast"></div>
+<button id="musicToggle" class="music-toggle" type="button" onclick="toggleEnzoMusic()" aria-label="Toggle background music">♫ <span id="musicLabel">MUSIC OFF</span></button>
 
 <script src="https://youcanpay.com/yp.js"></script>
 <script>
 "use strict";
+
+/* Original ENZO ENGINE synth loop — starts only after the visitor taps Music */
+let enzoAudio=null, enzoMusicTimer=null, enzoMusicStep=0;
+function toggleEnzoMusic(){
+const button=document.getElementById("musicToggle"),label=document.getElementById("musicLabel");
+if(enzoMusicTimer){clearInterval(enzoMusicTimer);enzoMusicTimer=null;button.classList.remove("playing");label.textContent="MUSIC OFF";return}
+try{
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+if(!AudioCtx)throw new Error("Audio is not supported");
+if(!enzoAudio)enzoAudio=new AudioCtx();
+enzoAudio.resume();
+const melody=[220,261.63,329.63,392,329.63,293.66,261.63,196,220,261.63,349.23,440,392,349.23,293.66,196];
+const playTone=(freq,duration,volume,type)=>{
+const osc=enzoAudio.createOscillator(),gain=enzoAudio.createGain();
+osc.type=type||"triangle";osc.frequency.setValueAtTime(freq,enzoAudio.currentTime);
+gain.gain.setValueAtTime(.0001,enzoAudio.currentTime);
+gain.gain.exponentialRampToValueAtTime(volume,enzoAudio.currentTime+.035);
+gain.gain.exponentialRampToValueAtTime(.0001,enzoAudio.currentTime+duration);
+osc.connect(gain);gain.connect(enzoAudio.destination);osc.start();osc.stop(enzoAudio.currentTime+duration+.03);
+};
+const tick=()=>{
+const n=melody[enzoMusicStep%melody.length];
+playTone(n,.24,.045,"triangle");
+if(enzoMusicStep%4===0)playTone(n/2,.42,.035,"sine");
+if(enzoMusicStep%8===0)playTone(n*2,.12,.012,"sine");
+enzoMusicStep++;
+};
+tick();enzoMusicTimer=setInterval(tick,300);
+button.classList.add("playing");label.textContent="MUSIC ON";
+}catch(error){label.textContent="AUDIO N/A";console.warn("ENZO music:",error.message)}
+}
+
 
 const STORAGE={
 products:"enzo_engine_products_v4",
@@ -627,7 +695,7 @@ $("products").innerHTML=list.length?list.map(p=>{
 const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
 const action=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'<button class="btn small" onclick="addToCart(\''+p.id+'\')">'+tr("addCart")+'</button>';
-return '<article class="product"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+action+'</div></div></article>';
+return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+action+'</div></div></article>';
 }).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
 }
 async function loadStoreProducts(){
@@ -793,6 +861,9 @@ $("search").addEventListener("input",renderProducts);$("sort").addEventListener(
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
 if(!translations[language])language="en";applyLanguage();loadStoreProducts();checkOrderDelivery();
+const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("motion-visible");motionObserver.unobserve(entry.target)}}),{threshold:.12}):null;
+if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
+
 </script>
 </body>
 </html>
