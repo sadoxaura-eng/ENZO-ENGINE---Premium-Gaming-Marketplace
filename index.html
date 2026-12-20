@@ -346,6 +346,30 @@ main{padding:0 14px}
 .section-heading h2{font-size:25px}
 }
 @media(max-width:370px){.products{grid-template-columns:1fr}.navlinks{gap:12px}}
+
+/* ENZO ENGINE animated hero showcase */
+.hero{isolation:isolate}
+.hero-content{animation:heroContentIn .9s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{animation:heroTitleFloat 4s ease-in-out infinite}
+.gradient-text{background-size:220% 100%;animation:heroTextShine 3s linear infinite,heroTextGlow 2.2s ease-in-out infinite alternate}
+.hero-character{position:absolute;z-index:1;right:3%;top:50%;width:clamp(220px,32vw,390px);height:clamp(270px,39vw,450px);transform:translateY(-48%);filter:drop-shadow(0 0 22px #24c8ff9c) drop-shadow(0 0 55px #925cff88);animation:heroAnimeMove 5.5s ease-in-out infinite;pointer-events:none}
+.hero-character:before,.hero-character:after{content:"";position:absolute;inset:12%;border:2px solid #24c8ff66;border-radius:50%;box-shadow:0 0 35px #24c8ff55,inset 0 0 35px #925cff44;animation:heroRing 8s linear infinite}
+.hero-character:after{inset:2% 19%;border-style:dashed;border-color:#b17aff88;animation:heroRing 12s linear infinite reverse}
+.hero-character svg{width:100%;height:100%;overflow:visible;position:relative;z-index:1}
+.hero-character .eye-glow{filter:url(#eeHeroNeon);animation:eyePulse 1.1s ease-in-out infinite alternate}
+.hero-character .hair-shine{animation:hairPulse 1.4s ease-in-out infinite alternate}
+@keyframes heroAnimeMove{0%,100%{transform:translateY(-48%) translateX(0) rotate(-3deg) scale(1)}25%{transform:translateY(-53%) translateX(-13px) rotate(2deg) scale(1.045)}50%{transform:translateY(-45%) translateX(8px) rotate(4deg) scale(1.02)}75%{transform:translateY(-51%) translateX(-8px) rotate(-2deg) scale(1.06)}}
+@keyframes heroRing{to{transform:rotate(360deg)}}
+@keyframes heroTitleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes heroTextShine{to{background-position:220% 0}}
+@keyframes heroTextGlow{to{text-shadow:0 0 22px #24c8ff88,0 0 42px #925cff77}}
+@keyframes heroContentIn{from{opacity:0;transform:translateX(-35px)}to{opacity:1;transform:translateX(0)}}
+.eyebrow{animation:eyebrowPulse 2.5s ease-in-out infinite alternate}
+@keyframes eyebrowPulse{to{text-shadow:0 0 18px #24c8ff;letter-spacing:5px}}
+.stat{animation:statGlow 3s ease-in-out infinite alternate}
+@keyframes statGlow{to{box-shadow:0 0 26px #925cff25,0 0 14px #24c8ff18;border-color:#24c8ff66}}
+@media(max-width:760px){.hero{min-height:620px;align-items:flex-start;padding-top:42px}.hero-content{max-width:100%}.hero-character{width:clamp(205px,64vw,285px);height:clamp(245px,76vw,330px);right:50%;top:auto;bottom:-5px;transform:translateX(50%);opacity:.94}.hero:before{right:calc(50% - 115px);top:auto;bottom:42px}.hero:after{right:calc(50% - 175px);top:auto;bottom:0}.hero p{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.hero-content,.hero h1,.gradient-text,.hero-character,.hero-character:before,.hero-character:after,.eyebrow,.stat{animation:none!important}}
 </style>
 </head>
 
@@ -446,6 +470,59 @@ main{padding:0 14px}
 <a href="https://t.me/enzosaad" target="_blank" rel="noopener" class="btn secondary" data-i="contact">Contact Us</a>
 </div>
 </div>
+<div class="hero-character" aria-hidden="true">
+<svg viewBox="0 0 360 430" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="eeHeroHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f7ff"/><stop offset=".35" stop-color="#8cecff"/><stop offset=".72" stop-color="#4c58c9"/><stop offset="1" stop-color="#171633"/></linearGradient>
+ <linearGradient id="eeHeroSkin" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffe4d7"/><stop offset=".55" stop-color="#e9b8b2"/><stop offset="1" stop-color="#a96d85"/></linearGradient>
+ <linearGradient id="eeHeroArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32dcff"/><stop offset=".45" stop-color="#5554d8"/><stop offset="1" stop-color="#17162e"/></linearGradient>
+ <linearGradient id="eeHeroCloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29284e"/><stop offset="1" stop-color="#090b1b"/></linearGradient>
+ <filter id="eeHeroNeon"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="eeHeroShadow"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<ellipse cx="180" cy="405" rx="112" ry="13" fill="#24c8ff" opacity=".22" filter="url(#eeHeroShadow)"/>
+<!-- flowing hair behind the shoulders -->
+<path d="M93 142 54 75 103 91 72 27 143 73 157 12 193 70 245 22 235 91 300 59 267 133 284 204 250 275 105 277 74 205Z" fill="#20204d" stroke="#5364dd" stroke-width="3"/>
+<path d="M105 113 77 45 137 91 155 28 177 94 235 43 218 113 276 84 239 158Z" fill="url(#eeHeroHair)" stroke="#8deaff" stroke-width="2"/>
+<!-- jacket and shoulders -->
+<path d="M126 245 78 271Q47 294 35 373L77 397 117 343 128 420 232 420 244 343 283 397 325 373Q313 294 282 271L234 245Z" fill="url(#eeHeroCloth)" stroke="#5962c9" stroke-width="4"/>
+<path d="M125 258 180 300 235 258 263 286 226 350 180 382 134 350 97 286Z" fill="url(#eeHeroArmor)" stroke="#36dfff" stroke-width="3"/>
+<path d="M180 300 162 352 180 382 198 352Z" fill="#0a142c" stroke="#9c70ff" stroke-width="3"/>
+<path d="M80 287 120 300 100 355 58 367ZM280 287 240 300 260 355 302 367Z" fill="#20244b" stroke="#28cfff" stroke-width="3"/>
+<path d="M130 248 112 286 145 313 180 300 215 313 248 286 230 248Z" fill="#11172e" stroke="#7774f2" stroke-width="3"/>
+<path d="M75 375 112 354 104 410 66 397ZM285 375 248 354 256 410 294 397Z" fill="#151832" stroke="#24c8ff" stroke-width="2"/>
+<!-- neck -->
+<path d="M151 220 151 270Q180 295 209 270L209 220Z" fill="url(#eeHeroSkin)" stroke="#b77e9a" stroke-width="2"/>
+<!-- face -->
+<path d="M111 125Q112 79 180 75Q248 79 249 125L238 197Q230 238 180 253Q130 238 122 197Z" fill="url(#eeHeroSkin)" stroke="#f2c7df" stroke-width="2.5"/>
+<path d="M111 157 95 142 108 190 123 205ZM249 157 265 142 252 190 237 205Z" fill="#d99eaa" stroke="#f2c7df" stroke-width="2"/>
+<!-- ears -->
+<path d="M115 167Q91 151 99 184Q105 205 124 199M245 167Q269 151 261 184Q255 205 236 199" fill="#eab7b5" stroke="#d99cae" stroke-width="2"/>
+<!-- eyes and brows -->
+<path d="M126 158Q148 139 168 157L163 177Q145 190 129 174Z" fill="#f8f7ff" stroke="#28254c" stroke-width="3"/>
+<path d="M192 157Q212 139 234 158L231 174Q215 190 197 177Z" fill="#f8f7ff" stroke="#28254c" stroke-width="3"/>
+<ellipse class="eye-glow" cx="149" cy="166" rx="8" ry="12" fill="#18dfff"/>
+<ellipse class="eye-glow" cx="213" cy="166" rx="8" ry="12" fill="#18dfff"/>
+<ellipse cx="151" cy="166" rx="3" ry="8" fill="#10152d"/>
+<ellipse cx="215" cy="166" rx="3" ry="8" fill="#10152d"/>
+<circle cx="153" cy="161" r="3" fill="white"/><circle cx="217" cy="161" r="3" fill="white"/>
+<path d="M124 151 166 145M194 145 236 151" stroke="#30284d" stroke-width="7" stroke-linecap="round"/>
+<!-- nose, mouth, facial detail -->
+<path d="M179 171 172 198 182 201" fill="none" stroke="#b77e91" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M161 218Q180 228 199 216Q182 240 161 218Z" fill="#8e486b"/>
+<path d="M165 219Q181 222 195 218" fill="none" stroke="#ffe0e8" stroke-width="2"/>
+<path d="M136 199 143 203M217 203 224 199" stroke="#d58eaa" stroke-width="2" stroke-linecap="round"/>
+<!-- dramatic layered fringe framing a clearly visible face -->
+<path d="M103 143Q83 81 130 48Q157 27 188 43Q226 23 255 71Q273 103 252 151L239 135 230 93 207 119 194 78 174 129 160 91 143 143 129 124 119 164Z" fill="url(#eeHeroHair)" stroke="#a4edff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M105 112Q125 51 163 45M186 48Q220 44 246 91M126 126 145 77M202 112 224 68" fill="none" stroke="#e4fbff" stroke-width="5" stroke-linecap="round" opacity=".72"/>
+<path class="hair-shine" d="M111 105Q135 55 164 51M211 55Q239 71 247 102" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<!-- ear tech and collar accents -->
+<path d="M105 184 92 195 105 208M255 184 268 195 255 208" fill="none" stroke="#24dfff" stroke-width="4" filter="url(#eeHeroNeon)"/>
+<path d="M127 271 148 289 180 300 212 289 233 271" fill="none" stroke="#b17aff" stroke-width="4"/>
+<path d="M62 331 97 318M298 331 263 318M87 385 111 371M273 385 249 371" stroke="#24dfff" stroke-width="4" stroke-linecap="round" filter="url(#eeHeroNeon)"/>
+</svg>
+</div>
+
 </section>
 
 <section class="stats">
