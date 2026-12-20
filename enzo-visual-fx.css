@@ -37,3 +37,93 @@ body.ee-enhanced .stat::after{content:"";position:absolute;inset:0;pointer-event
  body.ee-enhanced .ee-reveal{opacity:1!important;transform:none!important;filter:none!important}
  body.ee-enhanced .product,body.ee-enhanced .product::before,body.ee-enhanced .stat::after{animation:none!important;transition:none!important}
 }
+
+
+/* ENZO cinematic neon pass — layered motion and light, layout-safe. */
+body.ee-enhanced .hero{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 78% 48%,rgba(0,234,255,.10),transparent 34%),
+    radial-gradient(ellipse at 88% 58%,rgba(146,92,255,.13),transparent 42%);
+}
+body.ee-enhanced .hero:before{
+  border-color:rgba(0,234,255,.72);
+  box-shadow:0 0 18px rgba(0,234,255,.35),inset 0 0 35px rgba(0,234,255,.12);
+}
+body.ee-enhanced .hero:after{
+  border-color:rgba(146,92,255,.62);
+  box-shadow:0 0 48px rgba(146,92,255,.28),inset 0 0 55px rgba(0,234,255,.12);
+}
+body.ee-enhanced .hero h1{
+  animation:eeTitleFloat 5.5s ease-in-out infinite;
+  text-shadow:0 0 24px rgba(0,234,255,.10);
+}
+body.ee-enhanced .hero h1 .gradient-text{
+  background-image:linear-gradient(100deg,#fff 0%,#00eaff 18%,#a58aff 38%,#fff 52%,#ff39cf 72%,#00eaff 100%);
+  background-size:300% 100%;
+  animation:eeGradientFlow 5s linear infinite,eeTitleGlow 2.8s ease-in-out infinite alternate;
+}
+@keyframes eeTitleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes eeTitleGlow{from{filter:drop-shadow(0 0 7px rgba(0,234,255,.22))}to{filter:drop-shadow(0 0 20px rgba(146,92,255,.58))}}
+body.ee-enhanced .brand{
+  background-image:linear-gradient(90deg,#00eaff,#fff,#a58aff,#ff39cf,#00eaff);
+  background-size:260% 100%;
+  animation:eeBrandFlow 6s linear infinite;
+  filter:drop-shadow(0 0 9px rgba(0,234,255,.32));
+}
+@keyframes eeBrandFlow{to{background-position:260% 0}}
+body.ee-enhanced .hero-buttons .btn,
+body.ee-enhanced .nav-actions .btn{
+  position:relative;isolation:isolate;overflow:hidden;
+  box-shadow:0 0 15px rgba(0,234,255,.18),0 0 30px rgba(146,92,255,.12);
+}
+body.ee-enhanced .hero-buttons .btn:after,
+body.ee-enhanced .nav-actions .btn:after{
+  content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.30) 48%,transparent 72%);
+  transform:translateX(-130%);animation:eeButtonShine 4.8s ease-in-out infinite;
+}
+@keyframes eeButtonShine{0%,58%{transform:translateX(-130%)}82%,100%{transform:translateX(130%)}}
+body.ee-enhanced .section-heading h2{
+  text-shadow:0 0 18px rgba(0,234,255,.20),0 0 32px rgba(146,92,255,.16);
+}
+body.ee-enhanced .section-heading{
+  position:relative;
+}
+body.ee-enhanced .section-heading:after{
+  content:"";position:absolute;left:0;bottom:-10px;width:min(180px,38%);
+  height:2px;border-radius:4px;
+  background:linear-gradient(90deg,#00eaff,#925cff,transparent);
+  background-size:200% 100%;animation:eeHeadingLine 4s linear infinite;
+  filter:drop-shadow(0 0 6px rgba(0,234,255,.7));
+}
+@keyframes eeHeadingLine{to{background-position:200% 0}}
+body.ee-enhanced .product{
+  box-shadow:0 8px 28px rgba(0,0,0,.22),0 0 0 1px rgba(0,234,255,.035) inset;
+}
+body.ee-enhanced .product::before{opacity:.24}
+body.ee-enhanced .product:hover::before{opacity:1}
+body.ee-enhanced .category-btn{
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease;
+}
+body.ee-enhanced .category-btn:hover,
+body.ee-enhanced .category-btn.active{
+  box-shadow:0 0 16px rgba(0,234,255,.16),0 0 25px rgba(146,92,255,.12);
+  transform:translateY(-2px);
+}
+body.ee-enhanced .stat{
+  box-shadow:0 0 18px rgba(0,234,255,.045),inset 0 0 22px rgba(146,92,255,.045);
+}
+body.ee-enhanced .hero-character{
+  filter:drop-shadow(0 0 26px rgba(0,234,255,.62)) drop-shadow(0 0 68px rgba(146,92,255,.62));
+}
+@media(max-width:680px){
+  body.ee-enhanced .hero h1{animation:none}
+  body.ee-enhanced .hero-character{filter:drop-shadow(0 0 18px rgba(0,234,255,.48)) drop-shadow(0 0 42px rgba(146,92,255,.42))}
+  body.ee-enhanced .section-heading:after{width:125px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.ee-enhanced .hero h1,body.ee-enhanced .hero h1 .gradient-text,
+  body.ee-enhanced .brand,body.ee-enhanced .hero-buttons .btn:after,
+  body.ee-enhanced .nav-actions .btn:after,body.ee-enhanced .section-heading:after{animation:none!important}
+}
