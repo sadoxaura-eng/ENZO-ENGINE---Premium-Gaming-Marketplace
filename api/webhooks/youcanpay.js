@@ -71,14 +71,51 @@ export default async function handler(req, res) {
       return res.status(409).json({ error: "Amount mismatch" });
     }
 
-    await sql`
+    const updated = await sql`
       UPDATE orders
       SET status = 'paid',
           provider_transaction_id = ${transactionId},
           paid_at = COALESCE(paid_at, NOW())
       WHERE id = ${orderId} AND status = 'pending'
+      RETURNING id
     `;
-    return res.status(200).json({ received: true, verified: true });
+    const paidOrders = await sql`SELECT id FROM orders WHERE id=${orderId} AND status='paid' AND provider_transaction_id=${transactionId} LIMIT 1`;
+    if (!paidOrders.length) return res.status(409).json({ error: "Order payment state mismatch" });
+
+    const items = await sql`SELECT id, product_id, product_name, quantity FROM order_items WHERE order_id=${orderId} ORDER BY id`;
+    for (const item of items) {
+      const existing = await sql`SELECT COUNT(*)::int AS count FROM order_deliveries WHERE order_item_id=${item.id}`;
+      const missing = Number(item.quantity) - Number(existing[0]?.count || 0);
+      if (missing <= 0) continue;
+      await sql`
+        WITH picked AS (
+          SELECT ki.id
+          FROM key_inventory ki
+          WHERE ki.product_id=${item.product_id} AND ki.status='available'
+          ORDER BY ki.id
+          FOR UPDATE SKIP LOCKED
+          LIMIT ${missing}
+        ), claimed AS (
+          UPDATE key_inventory ki
+          SET status='assigned', assigned_order_id=${orderId},
+              assigned_order_item_id=${item.id}, assigned_at=NOW(),
+              expires_at=CASE WHEN p.validity_days=0 THEN NULL
+                ELSE NOW() + make_interval(days => p.validity_days) END
+          FROM picked, products p
+          WHERE ki.id=picked.id AND p.id=ki.product_id
+          RETURNING ki.id, ki.key_value, ki.expires_at
+        )
+        INSERT INTO order_deliveries (order_item_id, key_inventory_id, product_name, key_value, expires_at)
+        SELECT ${item.id}, id, ${item.product_name}, key_value, expires_at FROM claimed
+      `;
+    }
+    const delivered = await sql`SELECT COUNT(*)::int AS count FROM order_deliveries d JOIN order_items i ON i.id=d.order_item_id WHERE i.order_id=${orderId}`;
+    const expectedKeys = items.reduce((n, item) => n + Number(item.quantity), 0);
+    if (Number(delivered[0]?.count || 0) !== expectedKeys) {
+      console.error("Paid order is awaiting key inventory:", orderId);
+      return res.status(503).json({ error: "Payment confirmed; key delivery is retrying" });
+    }
+    return res.status(200).json({ received: true, verified: true, keysAssigned: expectedKeys });
   } catch (error) {
     console.error("YouCan Pay webhook failed:", error?.message || error);
     return res.status(500).json({ error: "Webhook processing failed" });

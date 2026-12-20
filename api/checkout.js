@@ -35,17 +35,20 @@ export default async function handler(req, res) {
     const sql = getDb();
     await ensureSchema(sql);
     const products = await sql`
-      SELECT id, name, price_minor, currency, file_key, delivery_type, is_maintenance
+      SELECT id, name, price_minor, currency, delivery_type, is_maintenance, validity_days,
+        (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') AS keys_available
       FROM products
       WHERE id = ANY(${ids}::text[])
         AND is_active = TRUE
         AND is_maintenance = FALSE
         AND delivery_type = 'key'
-        AND file_key IS NOT NULL
     `;
 
     if (products.length !== ids.length) {
       return jsonError(res, 409, "One or more products are not ready for sale");
+    }
+    if (products.some(p => Number(p.keys_available) < quantities.get(p.id))) {
+      return jsonError(res, 409, "Not enough keys in stock for one or more products");
     }
     if (products.some(p => p.currency !== "MAD")) {
       return jsonError(res, 409, "Only MAD products are currently supported");

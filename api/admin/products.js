@@ -17,7 +17,9 @@ export default async function handler(req, res) {
       const rows = await sql`
         SELECT id, product_code, name, description, category, emoji, price_minor,
                currency, delivery_type, delivery_url, is_active, is_maintenance,
-               (file_key IS NOT NULL) AS file_ready
+               (file_key IS NOT NULL) AS file_ready, validity_days,
+               (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') AS keys_available,
+               (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='assigned') AS keys_sold
         FROM products ORDER BY created_at DESC
       `;
       return res.status(200).json({ products: rows });
@@ -27,7 +29,7 @@ export default async function handler(req, res) {
       const b = req.body || {};
       const { id, name, description = "", category = "Other", emoji = "🎮",
         priceMinor, currency = "MAD", productCode, deliveryType = "apk",
-        deliveryUrl = "", isMaintenance = false } = b;
+        deliveryUrl = "", isMaintenance = false, keys = [], validityDays = 30 } = b;
       const types = ["apk", "update", "link", "key"];
       if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{2,80}$/.test(id) ||
           typeof name !== "string" || !name.trim() || name.length > 120 ||
@@ -38,6 +40,10 @@ export default async function handler(req, res) {
           typeof emoji !== "string" || emoji.length > 16 ||
           typeof productCode !== "string" || !/^[A-Za-z0-9_-]{2,40}$/.test(productCode) ||
           !types.includes(deliveryType) || typeof isMaintenance !== "boolean" ||
+          ![0,7,30,90,365].includes(validityDays) ||
+          (deliveryType === "key" && (!Array.isArray(keys) || keys.length > 1000 ||
+            keys.some(k => typeof k !== "string" || k.trim().length < 3 || k.trim().length > 500) ||
+            new Set(keys.map(k => k.trim())).size !== keys.length)) ||
           (deliveryType !== "key" && !validUrl(deliveryUrl)) ||
           (deliveryType === "key" && priceMinor < 1000)) {
         return fail(res, 400, "Check product code, type, URL and price. Paid keys require at least 10 MAD.");
@@ -46,15 +52,19 @@ export default async function handler(req, res) {
       await sql`
         INSERT INTO products
           (id, product_code, name, description, category, emoji, price_minor, currency,
-           delivery_type, delivery_url, is_active, is_maintenance)
+           delivery_type, delivery_url, is_active, is_maintenance, validity_days)
         VALUES
           (${id}, ${productCode}, ${name.trim()}, ${description}, ${category}, ${emoji},
            ${priceMinor}, ${currency}, ${deliveryType}, ${isDirect ? deliveryUrl.trim() : null},
-           ${isDirect && !isMaintenance}, ${isMaintenance})
+           ${isDirect && !isMaintenance}, ${isMaintenance}, ${validityDays})
       `;
+      if (deliveryType === "key" && keys.length) {
+        for (const key of keys) await sql`INSERT INTO key_inventory (product_id, key_value) VALUES (${id}, ${key.trim()})`;
+        if (!isMaintenance) await sql`UPDATE products SET is_active=TRUE WHERE id=${id}`;
+      }
       return res.status(201).json({ ok: true, message: isDirect
-        ? "Product saved. It appears in the store unless maintenance is enabled."
-        : "Key product saved inactive until secure key inventory is configured." });
+        ? "Product saved and published."
+        : keys.length ? `Key product saved with ${keys.length} keys.` : "Key product saved. Add inventory keys to publish it." });
     }
 
     if (req.method === "PATCH") {
@@ -65,6 +75,7 @@ export default async function handler(req, res) {
         UPDATE products SET is_maintenance = ${isMaintenance},
           is_active = CASE WHEN ${isMaintenance} THEN FALSE
             WHEN delivery_type IN ('apk','update','link') AND delivery_url IS NOT NULL THEN TRUE
+            WHEN delivery_type = 'key' AND EXISTS (SELECT 1 FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') THEN TRUE
             ELSE is_active END,
           updated_at = NOW()
         WHERE id = ${id} RETURNING id

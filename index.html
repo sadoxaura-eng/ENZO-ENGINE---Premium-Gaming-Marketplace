@@ -395,6 +395,9 @@ main{padding:0 14px}
 <option value="key">Paid Key</option>
 </select>
 <input id="newUrl" type="url" placeholder="HTTPS download / Telegram URL">
+<label style="color:var(--muted);font-size:13px">Key validity
+<select id="newValidity"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">365 days</option><option value="0">No expiry</option></select></label>
+<textarea id="newKeys" placeholder="For key products: paste keys here, one key per line"></textarea>
 <label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px"><input id="newMaintenance" type="checkbox" style="width:auto"> Under maintenance</label>
 <textarea id="newDescription" placeholder="Product description"></textarea>
 </div>
@@ -657,8 +660,10 @@ if(!response.ok)throw new Error(data.error||"Could not load products");
 const rows=data.products||[];
 $("adminProducts").innerHTML=rows.length?rows.map(p=>{
 const price=(Number(p.price_minor)/100).toFixed(2)+" MAD";
-const status=p.is_maintenance?"Under maintenance":(p.is_active?"Active":(p.delivery_type==="key"?"Waiting for secure key inventory":"Inactive"));
-return '<div class="admin-item"><div><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+'</small><br><button class="btn small secondary" style="margin-top:7px" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button></div><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Deactivate</button></div>';
+const status=p.is_maintenance?"Under maintenance":(p.is_active?"Active":(p.delivery_type==="key"?"Out of stock":"Inactive"));
+const stock=p.delivery_type==="key"?" · "+(p.keys_available||0)+" available / "+(p.keys_sold||0)+" sold · "+(p.validity_days===0?"No expiry":p.validity_days+" days"):"";
+const stockForm=p.delivery_type==="key"?'<textarea id="keys_'+escapeHTML(p.id)+'" placeholder="Add more keys, one per line" style="width:100%;margin-top:8px"></textarea><button class="btn small secondary" style="margin-top:6px" onclick="addMoreKeys(\''+escapeHTML(p.id)+'\')">Add keys</button>':"";
+return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+stock+'</small><br>'+stockForm+'<button class="btn small secondary" style="margin-top:7px" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button></div><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Deactivate</button></div>';
 }).join(""):"<p>No database products yet.</p>";
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
@@ -666,17 +671,35 @@ async function addProduct(){
 const name=$("newName").value.trim(),price=Number($("newPrice").value);
 const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deliveryUrl=$("newUrl").value.trim();
 const isMaintenance=$("newMaintenance").checked;
+const keys=deliveryType==="key"?$("newKeys").value.split(/\\r?\\n/).map(k=>k.trim()).filter(Boolean):[];
+const validityDays=Number($("newValidity").value);
 if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(price)||price<0){showToast("Enter product name, unique code and valid price");return}
 if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
 if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Add a valid HTTPS download or Telegram link");return}
 if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
-const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(price*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance};
+const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(price*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance,keys,validityDays};
 try{
 const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Could not save product");
-$("newName").value="";$("newPrice").value="";$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;
+$("newName").value="";$("newPrice").value="";$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";
 await renderAdmin();await loadStoreProducts();showToast(data.message||"Product saved");
 }catch(error){showToast(error.message)}
+}
+async function addMoreKeys(productId){
+const keys=$("keys_"+productId).value.split(/\\r?\\n/).map(k=>k.trim()).filter(Boolean);
+if(!keys.length){showToast("Paste keys, one per line");return}
+try{const r=await fetch("/api/admin/keys",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({productId,keys})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Could not add keys");await renderAdmin();await loadStoreProducts();showToast(d.added+" keys added");}catch(e){showToast(e.message)}
+}
+async function checkOrderDelivery(){
+const order=new URLSearchParams(location.search).get("order");if(!order)return;
+try{const r=await fetch("/api/order?order="+encodeURIComponent(order),{cache:"no-store"}),d=await r.json().catch(()=>({}));
+if(r.status===202){showToast("Payment is being verified. Refresh this page shortly.");return}
+if(!r.ok)throw new Error(d.error||"Could not load order");
+if(!d.keys?.length){showToast("Payment confirmed. Key delivery is being retried; refresh shortly.");return}
+const text=d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+" | Expiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\\n");
+alert("ENZO ENGINE — Your purchased keys\\n\\n"+d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+"\\nExpiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\\n\\n"));
+try{await navigator.clipboard.writeText(d.keys.map(k=>k.key_value).join("\\n"));showToast("Your keys were copied");}catch{}
+}catch(e){showToast(e.message)}
 }
 async function toggleMaintenance(id,isMaintenance){
 try{
@@ -698,7 +721,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();loadStoreProducts();
+if(!translations[language])language="en";applyLanguage();loadStoreProducts();checkOrderDelivery();
 </script>
 </body>
 </html>
