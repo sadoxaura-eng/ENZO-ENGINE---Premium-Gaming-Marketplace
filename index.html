@@ -27,6 +27,18 @@ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 background:radial-gradient(circle at 15% 10%,#652cff20,transparent 35%),
 radial-gradient(circle at 90% 35%,#00c8ff15,transparent 35%)
 }
+body:after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 12% 28%,#925cff20,transparent 28%),radial-gradient(ellipse at 86% 62%,#24c8ff18,transparent 30%);filter:blur(35px);animation:ambientGlow 16s ease-in-out infinite alternate}
+@keyframes ambientGlow{0%{transform:translate3d(-2%,0,0) scale(1)}100%{transform:translate3d(2%,-1%,0) scale(1.08)}}
+.product{position:relative;border:1px solid #49416e;box-shadow:0 0 0 1px #24c8ff0a,0 8px 28px #0008,0 0 22px #925cff12;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.product:hover{transform:translateY(-6px);border-color:#24c8ff99;box-shadow:0 12px 35px #0009,0 0 18px #24c8ff35,0 0 38px #925cff25}
+.btn{box-shadow:0 0 14px #24c8ff20;transition:filter .2s ease,box-shadow .2s ease,transform .2s ease}
+.btn:hover{filter:brightness(1.16);box-shadow:0 0 12px #24c8ff88,0 0 26px #925cff55;transform:translateY(-1px)}
+.product-fav{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border:1px solid #ffffff35;border-radius:50%;background:#080812d9;color:#fff;font-size:19px;box-shadow:0 0 16px #925cff44}
+.product-fav.active{color:#ff5d9e;border-color:#ff5d9e;box-shadow:0 0 18px #ff5d9e88}
+.favorites-toggle{border:1px solid #925cff88;background:#925cff18;color:var(--text);border-radius:10px;padding:10px 14px}
+.favorites-toggle.active{background:#925cff45;box-shadow:0 0 20px #925cff66}
+@media(prefers-reduced-motion:reduce){body:after,.product,.btn{animation:none!important;transition:none!important}}
+
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -469,7 +481,7 @@ main{padding:0 14px}
 <button class="category-btn" data-i="tools" onclick="setCategory('Tools',this)">Tools</button>
 <button class="category-btn" data-i="other" onclick="setCategory('Other',this)">Other</button>
 </div>
-<div class="products" id="products"></div>
+<button class="favorites-toggle" id="favoritesToggle" onclick="toggleFavoritesView()">♡ My Wishlist</button><div class="products" id="products"></div>
 </section>
 
 <section class="section" id="adminPanel">
@@ -662,6 +674,7 @@ let products=load(STORAGE.products,null);
 if(!Array.isArray(products))products=defaultProducts.map(p=>({...p}));
 products=products.filter(validProduct);
 
+let wishlistItems=load("enzo_wishlist",[]);if(!Array.isArray(wishlistItems))wishlistItems=[];let showingFavorites=false;
 let cart=load(STORAGE.cart,[]);
 if(!Array.isArray(cart))cart=[];
 let language=load(STORAGE.language,"en");
@@ -721,7 +734,7 @@ renderProducts();renderCart();if(adminUnlocked)renderAdmin();
 function setLanguage(v){language=translations[v]?v:"en";save(STORAGE.language,language);applyLanguage()}
 function renderProducts(){
 const q=$("search").value.trim().toLowerCase();
-let list=products.filter(p=>(currentCategory==="All"||p.category===currentCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));
+let list=products.filter(p=>(!showingFavorites||wishlistItems.includes(p.id))&&(currentCategory==="All"||p.category===currentCategory)&&((p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));
 const sort=$("sort").value;if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);if(sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
 $("productCount").textContent=products.length+" products";
 $("products").innerHTML=list.length?list.map(p=>{
@@ -731,8 +744,19 @@ const download=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'"
 const art=p.imageUrl?'<img src="'+escapeHTML(p.imageUrl)+'" alt="'+escapeHTML(p.name)+'" loading="lazy">':escapeHTML(p.emoji||"🎮");
 const displayPrice=p.deliveryType==="key"?Math.min(...Object.values(p.keyDurationPrices||{"1":Math.round(p.price*100)}).map(v=>Number(v)/100)):p.price;
 const action='<button class="btn small" onclick="showDetails(\''+p.id+'\')">🛒 Buy Now</button>';
-return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><div class="product-art">'+art+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+(p.deliveryType==="key"?"From ":"")+money(displayPrice)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+download+action+'</div></div></article>';
+return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><button class="product-fav '+(wishlistItems.includes(p.id)?"active":"") +'" aria-label="Toggle wishlist" onclick="toggleWishlist(\''+p.id+'\')">'+(wishlistItems.includes(p.id)?"♥":"♡")+'</button><div class="product-art">'+art+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+(p.deliveryType==="key"?"From ":"")+money(displayPrice)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+download+action+'</div></div></article>';
 }).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
+}
+function toggleWishlist(id){
+if(wishlistItems.includes(id))wishlistItems=wishlistItems.filter(x=>x!==id);else wishlistItems.push(id);
+save("enzo_wishlist",wishlistItems);
+renderProducts();
+}
+function toggleFavoritesView(){
+showingFavorites=!showingFavorites;
+$("favoritesToggle").classList.toggle("active",showingFavorites);
+$("favoritesToggle").textContent=showingFavorites?"♥ Showing Wishlist · Show All":"♡ My Wishlist";
+renderProducts();
 }
 async function loadStoreProducts(){
 try{
