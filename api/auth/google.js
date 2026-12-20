@@ -3,7 +3,15 @@ import { getDb, ensureSchema } from "../../lib/db.js";
 import { customerSessionCookie, customerTokenHash } from "../../lib/customer-auth.js";
 
 const STATE_COOKIE = "enzo_google_state";
-const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || "https://enzo-engine.vercel.app/api/auth/google";
+function getRedirectUri(req) {
+  if (process.env.GOOGLE_REDIRECT_URI) return process.env.GOOGLE_REDIRECT_URI;
+  const forwardedHost = String(req.headers["x-forwarded-host"] || "").split(",")[0].trim();
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
+  if (forwardedHost.endsWith(".pages.dev")) {
+    return forwardedProto + "://" + forwardedHost + "/api/auth/google";
+  }
+  return "https://enzo-engine.vercel.app/api/auth/google";
+}
 
 function stateSecret() {
   return process.env.ENZO_ENGINE_SESSION_SECRET || process.env.ENZO_ENGINE_ADMIN_KEY || "";
@@ -50,7 +58,7 @@ export default async function handler(req, res) {
     const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     url.search = new URLSearchParams({
       client_id: clientId,
-      redirect_uri: REDIRECT_URI,
+      redirect_uri: getRedirectUri(req),
       response_type: "code",
       scope: "openid email profile",
       state: nonce,
@@ -66,7 +74,7 @@ export default async function handler(req, res) {
       headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
       body: new URLSearchParams({
         code, client_id: clientId, client_secret: clientSecret,
-        redirect_uri: REDIRECT_URI, grant_type: "authorization_code"
+        redirect_uri: getRedirectUri(req), grant_type: "authorization_code"
       }).toString()
     });
     const tokenData = await tokenResponse.json().catch(() => ({}));
