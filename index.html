@@ -393,7 +393,7 @@ main{padding:0 14px}
 
 <header>
 <nav class="nav">
-<a class="brand" href="#home">ENZO ENGINE</a>
+<a class="brand" href="#home" onclick="secretAdminAccess(event)">ENZO ENGINE</a>
 <div class="navlinks">
 <a href="#home" data-i="home">Home</a>
 <a href="#marketplace" data-i="market">Marketplace</a>
@@ -531,7 +531,7 @@ main{padding:0 14px}
 <div class="footer-links">
 <a href="https://t.me/enzosaad" target="_blank" rel="noopener">Telegram Support</a>
 <a href="https://t.me/enzoengine" target="_blank" rel="noopener">Official Channel</a>
-<button class="btn secondary small" onclick="adminLogin()" data-i="adminLogin">Admin Login</button>
+
 </div>
 </div>
 </footer>
@@ -818,6 +818,18 @@ $("adminPanel").style.display="block";
 await renderAdmin();
 }
 }catch(error){console.warn("Could not restore admin session",error)}
+}
+let adminLogoTaps=0,adminLogoTapTimer;
+function secretAdminAccess(event){
+adminLogoTaps++;
+if(adminLogoTapTimer)clearTimeout(adminLogoTapTimer);
+adminLogoTapTimer=setTimeout(()=>{adminLogoTaps=0},1800);
+if(adminLogoTaps>=5){
+adminLogoTaps=0;
+clearTimeout(adminLogoTapTimer);
+event.preventDefault();
+adminLogin();
+}
 }
 function adminLogin(){
 $("adminPassword").value="";
