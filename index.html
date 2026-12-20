@@ -848,6 +848,24 @@ return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)
 }).join(""):"<p>No database products yet.</p>";
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
+async function uploadProductFile(inputId,kind,statusId){
+const file=$(inputId)?.files?.[0];if(!file)return null;
+const status=$(statusId);if(status)status.textContent="Uploading 0%...";
+try{
+const sdk=await import("https://esm.sh/@vercel/blob@2.0.0/client");
+const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||("upload."+(kind==="apk"?"apk":"png"));
+const contentType=kind==="apk"?"application/vnd.android.package-archive":(file.type||"image/jpeg");
+const blob=await sdk.upload("products/"+kind+"/"+Date.now()+"-"+safeName,file,{access:"public",handleUploadUrl:"/api/admin/blob-upload",contentType,multipart:kind==="apk",onUploadProgress(e){if(status)status.textContent="Uploading "+Math.round(e.percentage)+"%";}});
+if(status)status.textContent="Uploaded successfully.";return blob.url;
+}catch(error){if(status)status.textContent="Upload failed: "+error.message;throw error}
+}
+function previewProductImage(inputId,previewId,statusId){
+const file=$(inputId)?.files?.[0],preview=$(previewId),status=$(statusId);
+if(!file){if(preview){preview.hidden=true;preview.removeAttribute("src")}return}
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("Choose a JPG, PNG or WebP image");$(inputId).value="";return}
+if(preview){preview.src=URL.createObjectURL(file);preview.hidden=false}
+if(status)status.textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
+}
 async function addProduct(){
 const name=$("newName").value.trim(),priceMad=Number($("newPrice").value);
 const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deliveryUrl=$("newUrl").value.trim();
@@ -857,12 +875,15 @@ const keyDurationPrices=deliveryType==="key"?readDurationPrices("new",priceMad):
 if(deliveryType==="key"&&!keyDurationPrices)return;
 if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(priceMad)||priceMad<10){showToast("Enter product name, unique code and a price of at least 10 MAD");return}
 if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
-if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Add a valid HTTPS download or Telegram link");return}
-const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(priceMad*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance,keys,keyDurationPrices,validityDays:1};
+const apkFile=$("newApkFile").files[0];
+if(deliveryType!=="key"&&!apkFile&&!/^https:\/\//i.test(deliveryUrl)){showToast("Upload an APK or add a valid HTTPS download URL");return}
+const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(priceMad*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,imageUrl:null,isMaintenance,keys,keyDurationPrices,validityDays:1};
 try{
+if(apkFile&&deliveryType!=="key")payload.deliveryUrl=await uploadProductFile("newApkFile","apk","newApkStatus");
+payload.imageUrl=await uploadProductFile("newImageFile","images","newImageStatus");
 const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Could not save product");
-$("newName").value="";$("newPrice").value="";fillDurationPrices("new",{"1":0});$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";
+$("newName").value="";$("newPrice").value="";fillDurationPrices("new",{"1":0});$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";$("newApkFile").value="";$("newImageFile").value="";$("newImagePreview").hidden=true;$("newApkStatus").textContent="Choose an APK from your phone.";$("newImageStatus").textContent="Optional: add an app cover image.";
 await renderAdmin();await loadStoreProducts();showToast(data.message||"Product saved");
 }catch(error){showToast(error.message)}
 }
