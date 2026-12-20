@@ -663,7 +663,7 @@ let toastTimer;
 const rates={USD:.097,EUR:.089,MAD:1,GBP:.076,INR:8.10,TRY:4.40};
 const symbols={USD:"$",EUR:"€",MAD:"DH",GBP:"£",INR:"₹",TRY:"₺"};
 const countryCurrencies={MA:"MAD",US:"USD",GB:"GBP",IN:"INR",TR:"TRY",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",BE:"EUR",PT:"EUR",IE:"EUR",AT:"EUR",FI:"EUR",GR:"EUR"};
-async function initializeCurrency(){try{const r=await fetch("https://open.er-api.com/v6/latest/MAD",{cache:"no-store"});const d=await r.json();if(d.result==="success"&&d.rates)for(const c of Object.keys(rates))if(Number.isFinite(d.rates[c]))rates[c]=d.rates[c]}catch(e){console.warn("Exchange rates unavailable")}try{const r=await fetch("https://ipapi.co/json/",{cache:"no-store"});const d=await r.json();const c=countryCurrencies[d.country_code]||d.currency;if(c&&symbols[c]&&!localStorage.getItem("enzo_currency_manual"))$("currency").value=c}catch(e){console.warn("Country detection unavailable")}renderProducts();renderCart();}
+async function initializeCurrency(){try{const r=await fetch("https://open.er-api.com/v6/latest/MAD",{cache:"no-store"});const d=await r.json();if(d.result==="success"&&d.rates)Object.assign(rates,d.rates)}catch(e){console.warn("Exchange rates unavailable")}try{const r=await fetch("https://ipapi.co/json/",{cache:"no-store"});const d=await r.json();const c=countryCurrencies[d.country_code]||d.currency;if(c&&!localStorage.getItem("enzo_currency_manual")){if(!Array.from($("currency").options).some(o=>o.value===c))$("currency").add(new Option(c+" ("+c+")",c));$("currency").value=c}}catch(e){console.warn("Country detection unavailable")}renderProducts();renderCart();}
 
 const translations={
 en:{
@@ -690,7 +690,7 @@ const $=id=>document.getElementById(id);
 function tr(k){return (translations[language]&&translations[language][k])||translations.en[k]||k}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function saveState(){save(STORAGE.products,products);save(STORAGE.cart,cart)}
-function money(v){const c=$("currency")?.value||"MAD";return (symbols[c]||c+" ")+(Number(v)*(rates[c]||1)).toFixed(2)}
+function money(v){const c=$("currency")?.value||"MAD";const amount=Number(v)*(rates[c]||1);try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:2}).format(amount)}catch{return (symbols[c]||c+" ")+amount.toFixed(2)}}
 function productPrice(p,days){if(p.deliveryType!=="key")return Number(p.price)||0;const m=p.keyDurationPrices||{"1":Math.round(Number(p.price)*100)};return Number(m[String(days||1)]??m["1"])/100}
 function readDurationPrices(prefix,base){const o={"1":Math.round(Number(base)*100)};for(const d of [3,7,15,30]){const on=$(prefix+"Day"+d+"Enabled")?.checked,v=Number($(prefix+"Day"+d+"Price")?.value);if(on&&Number.isFinite(v)&&v>=10)o[String(d)]=Math.round(v*100)}return o}
 function fillDurationPrices(prefix,map){map=map||{"1":0};for(const d of [3,7,15,30]){const on=Object.prototype.hasOwnProperty.call(map,String(d));$(prefix+"Day"+d+"Enabled").checked=on;$(prefix+"Day"+d+"Price").value=on?(Number(map[String(d)])/100).toFixed(2):""}}
@@ -919,7 +919,7 @@ await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("Product perman
 }
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdminLogin()});
-$("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
+$("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
 if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();checkOrderDelivery();
