@@ -808,6 +808,17 @@ $("paymentStatus").textContent=error.message||"Payment could not be completed.";
 button.disabled=false;button.textContent=language==="ar"?"تأكيد الدفع":"Confirm Payment";
 }
 }
+async function restoreAdminSession(){
+try{
+const response=await fetch("/api/admin/auth",{method:"GET",credentials:"same-origin",cache:"no-store"});
+const data=await response.json().catch(()=>({}));
+if(response.ok&&data.authenticated){
+adminUnlocked=true;
+$("adminPanel").style.display="block";
+await renderAdmin();
+}
+}catch(error){console.warn("Could not restore admin session",error)}
+}
 function adminLogin(){
 $("adminPassword").value="";
 $("adminLoginError").textContent="";
@@ -999,7 +1010,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();checkOrderDelivery();
+if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();checkOrderDelivery();restoreAdminSession();
 const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("motion-visible");motionObserver.unobserve(entry.target)}}),{threshold:.12}):null;
 if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
 
