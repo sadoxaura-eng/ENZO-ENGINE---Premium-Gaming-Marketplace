@@ -95,7 +95,7 @@ export default async function handler(req, res) {
           UPDATE products SET product_code=${productCode}, name=${name.trim()},
             description=${description}, category=${category}, emoji=${emoji},
             price_minor=${priceMinor}, delivery_type=${deliveryType},
-            delivery_url=CASE WHEN ${deliveryType}='key' THEN NULL ELSE ${deliveryUrl.trim()} END,
+            delivery_url=CASE WHEN ${deliveryType}='key' THEN NULL ELSE ${(deliveryUrl || "").trim()} END,
             validity_days=${validityDays}, is_maintenance=${isMaintenance},
             is_active=CASE WHEN ${isMaintenance} THEN FALSE
               WHEN ${deliveryType}='key' THEN ${isActive} AND EXISTS
