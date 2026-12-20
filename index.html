@@ -570,43 +570,67 @@ main{padding:0 14px}
 <script>
 "use strict";
 
-/* Persistent Gata Only player: keep iframe mounted so pause/resume preserves playback position.
-   Background playback depends on the browser and Android power-management settings. */
+/* YouTube music player: created on the user's tap; kept mounted for pause/resume. */
 let enzoMusicOn=false;
-function sendGataCommand(command,args=[]){
-const frame=document.querySelector("#gataPlayer iframe");
-if(frame&&frame.contentWindow){
-frame.contentWindow.postMessage(JSON.stringify({event:"command",func:command,args}),"*");
+let gataYouTubePlayer=null;
+let gataApiLoading=false;
+let gataPlayRequested=false;
+function setMusicButton(on){
+ const button=document.getElementById("musicToggle");
+ const label=document.getElementById("musicLabel");
+ if(!button||!label)return;
+ enzoMusicOn=on;
+ button.classList.toggle("playing",on);
+ label.textContent=on?"MUSIC ON":"MUSIC OFF";
 }
+function playGataWhenReady(){
+ if(gataYouTubePlayer&&typeof gataYouTubePlayer.playVideo==="function"){
+  gataYouTubePlayer.unMute();
+  gataYouTubePlayer.setVolume(100);
+  gataYouTubePlayer.playVideo();
+ }
 }
-function startGataAudio(){
-sendGataCommand("unMute");
-sendGataCommand("setVolume",[100]);
-sendGataCommand("playVideo");
+function onGataPlayerReady(event){
+ if(gataPlayRequested){
+  event.target.unMute();
+  event.target.setVolume(100);
+  event.target.playVideo();
+  setMusicButton(true);
+ }
+}
+function createGataPlayer(){
+ const playerBox=document.getElementById("gataPlayer");
+ if(!playerBox)return;
+ playerBox.classList.add("show");
+ playerBox.style.display="block";
+ playerBox.style.width="260px";
+ playerBox.style.height="146px";
+ if(gataYouTubePlayer){playGataWhenReady();return;}
+ if(window.YT&&window.YT.Player){
+  gataYouTubePlayer=new YT.Player("gataPlayer",{height:"146",width:"260",videoId:"-r687V8yqKY",playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,enablejsapi:1},events:{onReady:onGataPlayerReady,onStateChange:function(e){if(e.data===1)setMusicButton(true);if(e.data===2)setMusicButton(false);}}});
+  return;
+ }
+ if(!gataApiLoading){
+  gataApiLoading=true;
+  const tag=document.createElement("script");
+  tag.src="https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady=function(){
+   gataApiLoading=false;
+   gataYouTubePlayer=new YT.Player("gataPlayer",{height:"146",width:"260",videoId:"-r687V8yqKY",playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,enablejsapi:1},events:{onReady:onGataPlayerReady,onStateChange:function(e){if(e.data===1)setMusicButton(true);if(e.data===2)setMusicButton(false);}}});
+  };
+ }
 }
 function toggleEnzoMusic(){
-const button=document.getElementById("musicToggle");
-const label=document.getElementById("musicLabel");
-const player=document.getElementById("gataPlayer");
-if(enzoMusicOn){
-sendGataCommand("pauseVideo");
-enzoMusicOn=false;
-button.classList.remove("playing");
-label.textContent="MUSIC OFF";
-return;
-}
-if(!document.querySelector("#gataPlayer iframe")){
-player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only" src="https://www.youtube.com/embed/-r687V8yqKY?enablejsapi=1&autoplay=1&mute=0&controls=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="eager" onload="startGataAudio()"></iframe>';
-}else{
-startGataAudio();
-}
-player.classList.add("show");
-player.style.display="block";
-player.style.width="260px";player.style.height="146px";
-const musicFrame=player.querySelector("iframe");if(musicFrame){musicFrame.style.display="block";musicFrame.style.width="100%";musicFrame.style.height="100%";}
-enzoMusicOn=true;
-button.classList.add("playing");
-label.textContent="GATA ONLY ON";
+ if(enzoMusicOn){
+  if(gataYouTubePlayer&&typeof gataYouTubePlayer.pauseVideo==="function")gataYouTubePlayer.pauseVideo();
+  gataPlayRequested=false;
+  setMusicButton(false);
+  return;
+ }
+ gataPlayRequested=true;
+ createGataPlayer();
+ setMusicButton(true);
 }
 const STORAGE={
 products:"enzo_engine_products_v4",
