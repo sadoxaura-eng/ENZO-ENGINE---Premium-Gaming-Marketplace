@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const headers = new Headers();
     for (const [key, value] of Object.entries(req.headers || {})) {
-      if (value !== undefined) headers.set(key, Array.isArray(value) ? value.join(",") : String(value));
+      if (value !== undefined && !["content-length", "transfer-encoding", "host"].includes(key.toLowerCase())) headers.set(key, Array.isArray(value) ? value.join(",") : String(value));
     }
     const host = req.headers.host || "localhost";
     const request = new Request("https://" + host + (req.url || "/api/admin/blob-upload"), {
