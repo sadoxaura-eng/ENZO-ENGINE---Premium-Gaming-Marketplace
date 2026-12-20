@@ -822,7 +822,7 @@ const price=(Number(p.price_minor)/100).toFixed(2)+" MAD";
 const status=p.is_maintenance?"Under maintenance":(p.is_active?"Active":(p.delivery_type==="key"?"Out of stock":"Inactive"));
 const stock=p.delivery_type==="key"?" · "+(p.keys_available||0)+" available / "+(p.keys_sold||0)+" sold · "+(p.validity_days===0?"No expiry":p.validity_days+" days"):"";
 const stockForm=p.delivery_type==="key"?'<textarea id="keys_'+escapeHTML(p.id)+'" placeholder="Add more keys, one per line" style="width:100%;margin-top:8px"></textarea><button class="btn small secondary" style="margin-top:6px" onclick="addMoreKeys(\''+escapeHTML(p.id)+'\')">Add keys</button>':"";
-return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+stock+'</small><br>'+stockForm+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><button class="btn small secondary" onclick="editProduct(\''+escapeHTML(p.id)+'\')">Edit All</button><button class="btn small secondary" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Hide</button></div></div></div>'
+return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+stock+'</small><br>'+stockForm+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><button class="btn small secondary" onclick="editProduct(\''+escapeHTML(p.id)+'\')">Edit All</button><button class="btn small secondary" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Delete</button></div></div></div>'
 }).join(""):"<p>No database products yet.</p>";
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
@@ -900,11 +900,11 @@ await renderAdmin();await loadStoreProducts();showToast(isMaintenance?"Product i
 }catch(error){showToast(error.message)}
 }
 async function deleteProduct(id){
-if(!confirm(language==="ar"?"واش متأكد تبغي تعطّل هاد المنتج؟":"Deactivate this product?"))return;
+if(!confirm(language==="ar"?"واش متأكد؟ غادي يتم حذف المنتوج نهائياً إلا ما كانش مرتبط بمبيعات أو مفاتيح مستعملة.":"Permanently delete this product if it has no sales or assigned keys?"))return;
 try{
 const response=await fetch("/api/admin/products",{method:"DELETE",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id})}),data=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error(data.error||"Could not deactivate product");
-await renderAdmin();showToast("Product deactivated");
+if(!response.ok)throw new Error(data.error||"Could not delete product");
+await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("Product permanently deleted");
 }catch(error){showToast(error.message)}
 }
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
