@@ -441,8 +441,18 @@ main{padding:0 14px}
 </div>
 </div>
 
+<div class="modal" id="paymentModal" onclick="outsideClose(event,'paymentModal')">
+<div class="modal-content">
+<div class="modal-head"><h2>Secure Payment</h2><button class="close" onclick="closeModal('paymentModal')">×</button></div>
+<p id="paymentStatus" style="color:var(--muted);line-height:1.6;margin:10px 0">Preparing secure payment...</p>
+<div id="youcanPayment"></div>
+<button class="btn" id="confirmPaymentButton" style="width:100%;margin-top:18px;display:none" onclick="confirmYouCanPayment()">Confirm Payment</button>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
+<script src="https://youcanpay.com/yp.js"></script>
 <script>
 "use strict";
 
@@ -543,7 +553,43 @@ function openCart(){$("cartModal").classList.add("show");renderCart()}
 function closeModal(id){$(id).classList.remove("show")}
 function outsideClose(e,id){if(e.target.id===id)closeModal(id)}
 function showDetails(id){const p=products.find(x=>x.id===id);if(!p)return;$("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p><strong class="price">'+money(p.price)+'</strong><button class="btn" style="width:100%;margin-top:18px" onclick="addToCart(\''+p.id+'\');closeModal(\'detailModal\')">'+tr("addCart")+'</button>';$("detailModal").classList.add("show")}
-function checkout(){showToast(tr("checkoutNote"));closeModal("cartModal")}
+let youcanPaymentElement=null;
+async function checkout(){
+if(!cart.length){showToast(language==="ar"?"السلة فارغة":"Your cart is empty");return}
+closeModal("cartModal");$("paymentModal").classList.add("show");
+$("paymentStatus").textContent=language==="ar"?"جارٍ تجهيز الدفع الآمن...":"Preparing secure checkout...";
+$("youcanPayment").innerHTML="";$("confirmPaymentButton").style.display="none";
+try{
+const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty}))})});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Checkout is not available yet");
+if(typeof window.yp!=="function")throw new Error("YouCan Pay payment library could not load");
+const locale=language==="ar"?"ar":language==="fr"?"fr":"en";
+youcanPaymentElement=window.yp(data.publicKey,{locale}).elements({token:data.token,container:"#youcanPayment"});
+await youcanPaymentElement.mount();
+$("paymentStatus").textContent=language==="ar"?"أدخل معلومات الدفع لإكمال الطلب.":"Enter your payment details to continue.";
+$("confirmPaymentButton").style.display="block";
+}catch(error){
+$("paymentStatus").textContent=language==="ar"?"الدفع غير متاح حالياً: "+error.message:"Checkout unavailable: "+error.message;
+}
+}
+async function confirmYouCanPayment(){
+if(!youcanPaymentElement)return;
+const button=$("confirmPaymentButton");button.disabled=true;button.textContent=language==="ar"?"جارٍ التحقق...":"Processing...";
+try{
+const result=await youcanPaymentElement.confirm();
+if(result.status==="succeeded"){
+$("paymentStatus").textContent=language==="ar"?"تم إرسال الدفع. انتظر تأكيد الطلب من الخادم.":"Payment submitted. Your order is awaiting server verification.";
+button.style.display="none";
+}else{
+$("paymentStatus").textContent=result.error?.message||"Payment was not completed.";
+button.disabled=false;button.textContent=language==="ar"?"تأكيد الدفع":"Confirm Payment";
+}
+}catch(error){
+$("paymentStatus").textContent=error.message||"Payment could not be completed.";
+button.disabled=false;button.textContent=language==="ar"?"تأكيد الدفع":"Confirm Payment";
+}
+}
 function adminLogin(){
 $("adminPassword").value="";
 $("adminLoginError").textContent="";
