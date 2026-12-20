@@ -728,10 +728,10 @@ renderProducts();renderCart();
 }catch(error){console.warn("Store products could not load:",error.message);products=[];renderProducts();renderCart()}
 }
 function setCategory(v,btn){currentCategory=v;document.querySelectorAll(".category-btn").forEach(x=>x.classList.toggle("active",x===btn));renderProducts()}
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);if(found)found.qty++;else cart.push({id,qty:1});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
-function buyNow(id){addToCart(id);openCart()}
-function renderCart(){cart=cart.filter(x=>products.some(p=>p.id===x.id));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartList").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-row"><span class="emoji">'+escapeHTML(p.emoji||"🎮")+'</span><div class="info"><strong>'+escapeHTML(p.name)+'</strong><small>'+x.qty+' × '+money(p.price)+'</small></div><button class="btn danger small" onclick="removeFromCart(\''+x.id+'\')">×</button></div>'}).join(""):'<p>'+ (language==="ar"?"السلة فارغة":"Your cart is empty")+'</p>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0));save(STORAGE.cart,cart)}
-function removeFromCart(id){cart=cart.filter(x=>x.id!==id);save(STORAGE.cart,cart);renderCart()}
+function addToCart(id,days){const p=products.find(x=>x.id===id);if(!p)return;const validityDays=p.deliveryType==="key"?Number(days||1):0;const found=cart.find(x=>x.id===id&&Number(x.validityDays||0)===validityDays);if(found)found.qty++;else cart.push({id,qty:1,validityDays});save(STORAGE.cart,cart);renderCart();showToast(tr("added"))}
+function buyNow(id,days){addToCart(id,days);openCart()}
+function renderCart(){cart=cart.filter(x=>products.some(p=>p.id===x.id));$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);$("cartList").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-row"><span class="emoji">'+escapeHTML(p.emoji||"🎮")+'</span><div class="info"><strong>'+escapeHTML(p.name)+'</strong><small>'+x.qty+' × '+money(productPrice(p,x.validityDays))+(p.deliveryType==="key"?" · "+Number(x.validityDays||1)+" day(s)":"")+'</small></div><button class="btn danger small" onclick="removeFromCart(\''+x.id+'\','+Number(x.validityDays||0)+')">×</button></div>'}).join(""):'<p>'+ (language==="ar"?"السلة فارغة":"Your cart is empty")+'</p>';$("cartTotal").textContent=money(cart.reduce((n,x)=>n+productPrice(products.find(p=>p.id===x.id),x.validityDays)*x.qty,0));save(STORAGE.cart,cart)}
+function removeFromCart(id,days){cart=cart.filter(x=>!(x.id===id&&Number(x.validityDays||0)===Number(days||0)));save(STORAGE.cart,cart);renderCart()}
 function openCart(){$("cartModal").classList.add("show");renderCart()}
 function closeModal(id){$(id).classList.remove("show")}
 function outsideClose(e,id){if(e.target.id===id)closeModal(id)}
@@ -740,10 +740,15 @@ const p=products.find(x=>x.id===id);if(!p)return;
 const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
 const download=direct?'<a class="btn" style="width:100%;margin-top:12px" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
-const action='<button class="btn" style="width:100%;margin-top:18px" onclick="buyNow(\''+p.id+'\');closeModal(\'detailModal\')">🛒 Buy Now</button>';
-$("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p><strong class="price">'+money(p.price)+'</strong>'+action+download;
+let durationControl="";
+if(p.deliveryType==="key"){const prices=p.keyDurationPrices||{"1":Math.round(p.price*100)};const days=[1,3,7,15,30].filter(d=>Object.prototype.hasOwnProperty.call(prices,String(d)));durationControl='<label style="display:block;margin-top:14px;color:var(--muted)">Choose key duration <select id="detailDuration" style="width:100%;margin-top:7px">'+days.map(d=>'<option value="'+d+'">'+d+' day(s) · '+money(Number(prices[String(d)])/100)+'</option>').join("")+'</select></label>'}
+const action='<button class="btn" style="width:100%;margin-top:18px" onclick="buyFromDetails(\''+p.id+'\')">🛒 Buy Now</button>';
+const initial=p.deliveryType==="key"?Math.min(...Object.values(p.keyDurationPrices||{"1":Math.round(p.price*100)}).map(v=>Number(v)/100)):p.price;
+$("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"🎮")+'</div><h2>'+escapeHTML(p.name)+'</h2><p style="color:var(--muted);line-height:1.7;margin:12px 0">'+escapeHTML(p.description||"")+'</p>'+durationControl+'<strong class="price" id="detailPrice">'+money(initial)+'</strong>'+action+download;
+if(p.deliveryType==="key")$("detailDuration").addEventListener("change",()=>{$("detailPrice").textContent=money(productPrice(p,Number($("detailDuration").value))) });
 $("detailModal").classList.add("show");
 }
+function buyFromDetails(id){const p=products.find(x=>x.id===id);if(!p)return;buyNow(id,p.deliveryType==="key"?Number($("detailDuration")?.value||1):0);closeModal("detailModal")}
 let youcanPaymentElement=null;
 async function checkout(){
 if(!cart.length){showToast(language==="ar"?"السلة فارغة":"Your cart is empty");return}
@@ -755,7 +760,7 @@ $("startCheckoutButton").style.display="block";$("startCheckoutButton").disabled
 async function startCheckoutPayment(){
 const button=$("startCheckoutButton");button.disabled=true;button.textContent="Loading secure checkout...";
 try{
-const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty}))})});
+const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty,validityDays:Number(x.validityDays||0)}))})});
 const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Checkout is not available yet");
 if(typeof window.yp!=="function")throw new Error("YouCan Pay payment library could not load");
@@ -827,20 +832,19 @@ return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
 async function addProduct(){
-const name=$("newName").value.trim(),priceUsd=Number($("newPrice").value),priceMad=priceUsd*10.33;
+const name=$("newName").value.trim(),priceMad=Number($("newPrice").value);
 const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deliveryUrl=$("newUrl").value.trim();
 const isMaintenance=$("newMaintenance").checked;
 const keys=deliveryType==="key"?$("newKeys").value.split(/\r?\n/).map(k=>k.trim()).filter(Boolean):[];
-const validityDays=Number($("newValidity").value);
-if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(priceUsd)||priceUsd<0||!Number.isFinite(priceMad)){showToast("Enter product name, unique code and valid USD price");return}
+const keyDurationPrices=deliveryType==="key"?readDurationPrices("new",priceMad):{};
+if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(priceMad)||priceMad<10){showToast("Enter product name, unique code and a price of at least 10 MAD");return}
 if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
 if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Add a valid HTTPS download or Telegram link");return}
-if(deliveryType==="key"&&priceMad<10){showToast("Paid key price must be at least 10 MAD (about 0.97 USD)");return}
-const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(priceUsd*10.33*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance,keys,validityDays};
+const payload={id:"prod_"+Date.now(),productCode,name,priceMinor:Math.round(priceMad*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim(),deliveryType,deliveryUrl,isMaintenance,keys,keyDurationPrices,validityDays:1};
 try{
 const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Could not save product");
-$("newName").value="";$("newPrice").value="";$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";
+$("newName").value="";$("newPrice").value="";fillDurationPrices("new",{"1":0});$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";
 await renderAdmin();await loadStoreProducts();showToast(data.message||"Product saved");
 }catch(error){showToast(error.message)}
 }
@@ -870,7 +874,7 @@ if(!p)throw new Error("Product not found");
 $("editProductId").value=p.id;$("editName").value=p.name||"";$("editCode").value=p.product_code||"";
 $("editPrice").value=(Number(p.price_minor)/100).toFixed(2);$("editDescription").value=p.description||"";
 $("editCategory").value=p.category||"Other";$("editEmoji").value=p.emoji||"🎮";$("editType").value=p.delivery_type||"apk";
-$("editUrl").value=p.delivery_url||"";$("editValidity").value=String(p.validity_days??7);
+$("editUrl").value=p.delivery_url||"";fillDurationPrices("edit",p.key_duration_prices||{"1":Number(p.price_minor)});
 $("editActive").checked=!!p.is_active;$("editMaintenance").checked=!!p.is_maintenance;
 $("editProductModal").classList.add("show");
 }catch(error){showToast(error.message)}
@@ -878,7 +882,7 @@ $("editProductModal").classList.add("show");
 async function saveProductEdit(){
 const button=$("saveProductEdit"),id=$("editProductId").value;
 const name=$("editName").value.trim(),productCode=$("editCode").value.trim(),price=Number($("editPrice").value);
-const deliveryType=$("editType").value,deliveryUrl=$("editUrl").value.trim(),validityDays=Number($("editValidity").value);
+const deliveryType=$("editType").value,deliveryUrl=$("editUrl").value.trim(),keyDurationPrices=deliveryType==="key"?readDurationPrices("edit",price):{};
 const description=$("editDescription").value.trim(),category=$("editCategory").value,emoji=$("editEmoji").value.trim()||"🎮";
 const isActive=$("editActive").checked,isMaintenance=$("editMaintenance").checked;
 if(!name||!(/^[A-Za-z0-9_-]{2,40}$/.test(productCode))||$("editPrice").value===""||!Number.isFinite(price)||price<0){showToast("Check name, product code and price");return}
@@ -886,7 +890,7 @@ if(deliveryType!=="key"&&!/^https:\/\//i.test(deliveryUrl)){showToast("Enter a v
 if(deliveryType==="key"&&price<10){showToast("Paid key price must be at least 10 MAD");return}
 button.disabled=true;button.textContent="Saving...";
 try{
-const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"update",id,name,productCode,priceMinor:Math.round(price*100),description,category,emoji,deliveryType,deliveryUrl:deliveryType==="key"?null:deliveryUrl,validityDays,isActive,isMaintenance})});
+const response=await fetch("/api/admin/products",{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"update",id,name,productCode,priceMinor:Math.round(price*100),description,category,emoji,deliveryType,deliveryUrl:deliveryType==="key"?null:deliveryUrl,validityDays:1,keyDurationPrices,isActive,isMaintenance})});
 const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Could not update product");
 closeModal("editProductModal");await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("All product changes saved");
 }catch(error){showToast(error.message)}
