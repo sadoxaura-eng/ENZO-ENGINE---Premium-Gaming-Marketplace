@@ -3,6 +3,8 @@ import { getDb } from "../../lib/db.js";
 import { createAdminCookie, clearAdminCookie, verifyAdminPassword, isAdminRequest } from "../../lib/admin-auth.js";
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "GET") {
     return res.status(isAdminRequest(req) ? 200 : 401).json({ authenticated: isAdminRequest(req) });
   }
@@ -22,14 +24,15 @@ export default async function handler(req, res) {
       window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       blocked_until TIMESTAMPTZ
     )`;
-    const forwarded = req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown";
-    const clientIp = String(forwarded).split(",")[0].trim().slice(0, 100) || "unknown";
+    /* Trust Vercel's single-hop client IP header; do not trust user-controlled X-Forwarded-For. */
+    const forwarded = req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown";
+    const clientIp = String(forwarded).trim().slice(0, 100) || "unknown";
     const ipHash = createHash("sha256").update(clientIp).digest("hex");
     const current = await sql`SELECT blocked_until FROM admin_login_limits WHERE ip_hash=${ipHash} LIMIT 1`;
     if (current[0]?.blocked_until && new Date(current[0].blocked_until).getTime() > Date.now()) {
       return res.status(429).json({ error: "Too many login attempts. Try again in 15 minutes." });
     }
-    if (!verifyAdminPassword(req.body?.password)) {
+    if (typeof req.body?.password !== "string" || req.body.password.length > 256 || !verifyAdminPassword(req.body.password)) {
       const result = await sql`
         INSERT INTO admin_login_limits (ip_hash, attempts, window_started_at, blocked_until)
         VALUES (${ipHash}, 1, NOW(), NULL)
