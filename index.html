@@ -481,7 +481,7 @@ main{padding:0 14px}
 <h3 data-i="addProduct">➕ Add New Product</h3>
 <div class="admin-grid">
 <input id="newName" placeholder="Product name">
-<input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (USD)" title="Entered in USD; saved and charged in MAD at 1 USD = 10.33 MAD"><small style="grid-column:1/-1;color:var(--muted);font-size:12px">Price in USD · converted to MAD for checkout (1 USD ≈ 10.33 MAD)</small>
+<input id="newPrice" type="number" min="10" step="0.01" placeholder="Price in MAD" title="Enter price in Moroccan dirhams (MAD)"><small style="grid-column:1/-1;color:var(--muted);font-size:12px">Enter the actual price in MAD. Customer display currency is converted separately; checkout stays in MAD.</small>
 <select id="newCategory">
 <option value="Apps" data-i="apps">Apps</option>
 <option value="Gaming" data-i="gaming">Gaming</option>
@@ -659,8 +659,10 @@ let currentCategory="All";
 let adminUnlocked=false;
 let toastTimer;
 
-const rates={USD:1,EUR:.92,MAD:10,GBP:.79,INR:83,TRY:32};
+const rates={USD:.097,EUR:.089,MAD:1,GBP:.076,INR:8.10,TRY:4.40};
 const symbols={USD:"$",EUR:"€",MAD:"DH",GBP:"£",INR:"₹",TRY:"₺"};
+const countryCurrencies={MA:"MAD",US:"USD",GB:"GBP",IN:"INR",TR:"TRY",DE:"EUR",FR:"EUR",ES:"EUR",IT:"EUR",NL:"EUR",BE:"EUR",PT:"EUR",IE:"EUR",AT:"EUR",FI:"EUR",GR:"EUR"};
+async function initializeCurrency(){try{const r=await fetch("https://open.er-api.com/v6/latest/MAD",{cache:"no-store"});const d=await r.json();if(d.result==="success"&&d.rates)for(const c of Object.keys(rates))if(Number.isFinite(d.rates[c]))rates[c]=d.rates[c]}catch(e){console.warn("Exchange rates unavailable")}try{const r=await fetch("https://ipapi.co/json/",{cache:"no-store"});const d=await r.json();const c=countryCurrencies[d.country_code]||d.currency;if(c&&symbols[c]&&!localStorage.getItem("enzo_currency_manual"))$("currency").value=c}catch(e){console.warn("Country detection unavailable")}renderProducts();renderCart();}
 
 const translations={
 en:{
@@ -687,7 +689,10 @@ const $=id=>document.getElementById(id);
 function tr(k){return (translations[language]&&translations[language][k])||translations.en[k]||k}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function saveState(){save(STORAGE.products,products);save(STORAGE.cart,cart)}
-function money(v){const c=$("currency")?.value||"USD";return (symbols[c]||"$")+(Number(v)*(rates[c]||1)).toFixed(2)}
+function money(v){const c=$("currency")?.value||"MAD";return (symbols[c]||c+" ")+(Number(v)*(rates[c]||1)).toFixed(2)}
+function productPrice(p,days){if(p.deliveryType!=="key")return Number(p.price)||0;const m=p.keyDurationPrices||{"1":Math.round(Number(p.price)*100)};return Number(m[String(days||1)]??m["1"])/100}
+function readDurationPrices(prefix,base){const o={"1":Math.round(Number(base)*100)};for(const d of [3,7,15,30]){const on=$(prefix+"Day"+d+"Enabled")?.checked,v=Number($(prefix+"Day"+d+"Price")?.value);if(on&&Number.isFinite(v)&&v>=10)o[String(d)]=Math.round(v*100)}return o}
+function fillDurationPrices(prefix,map){map=map||{"1":0};for(const d of [3,7,15,30]){const on=Object.prototype.hasOwnProperty.call(map,String(d));$(prefix+"Day"+d+"Enabled").checked=on;$(prefix+"Day"+d+"Price").value=on?(Number(map[String(d)])/100).toFixed(2):""}}
 function showToast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
 function applyLanguage(){
 document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
@@ -695,7 +700,7 @@ document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(tr(k)
 $("language").value=language;
 $("search").placeholder=language==="ar"?"ابحث عن المنتجات...":language==="fr"?"Rechercher des produits...":language==="es"?"Buscar productos...":language==="hi"?"उत्पाद खोजें...":language==="tr"?"Ürün ara...":language==="zh"?"搜索产品...":language==="pt"?"Pesquisar produtos...":"Search products...";
 $("newName").placeholder=language==="ar"?"اسم المنتج":"Product name";
-$("newPrice").placeholder=language==="ar"?"السعر بالدرهم المغربي":"Price (MAD)";
+$("newPrice").placeholder=language==="ar"?"السعر بالدرهم المغربي":"Price in MAD";
 $("newEmoji").placeholder=language==="ar"?"رمز المنتج":"Product emoji";
 $("newDescription").placeholder=language==="ar"?"وصف المنتج":"Product description";
 $("newCode").placeholder=language==="ar"?"رمز المنتج مثال ENZO-001":"Product code e.g. ENZO-001";
@@ -713,7 +718,7 @@ $("products").innerHTML=list.length?list.map(p=>{
 const direct=["apk","update","link"].includes(p.deliveryType);
 const label=p.deliveryType==="update"?"Update":p.deliveryType==="link"?"Open Link":"Download APK";
 const download=direct?'<a class="btn small" href="'+escapeHTML(p.deliveryUrl)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
-const action='<button class="btn small" onclick="buyNow(\''+p.id+'\')">🛒 Buy Now</button>';
+const action='<button class="btn small" onclick="showDetails(\''+p.id+'\')">🛒 Buy Now</button>';
 return '<article class="product" style="--card-index:'+list.indexOf(p)+'"><div class="product-art">'+escapeHTML(p.emoji||"🎮")+'</div><div class="product-body"><div class="product-category">'+escapeHTML(tr(p.category.toLowerCase()))+'</div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.description||"")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn small secondary" onclick="showDetails(\''+p.id+'\')">'+tr("view")+'</button></div><div class="product-actions">'+download+action+'</div></div></article>';
 }).join(""):'<div class="empty">'+tr("noProducts")+'</div>';
 }
@@ -760,7 +765,7 @@ $("startCheckoutButton").style.display="block";$("startCheckoutButton").disabled
 async function startCheckoutPayment(){
 const button=$("startCheckoutButton");button.disabled=true;button.textContent="Loading secure checkout...";
 try{
-const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty,validityDays:Number(x.validityDays||0)}))})});
+const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty,validityDays:products.find(p=>p.id===x.id)?.deliveryType==="key"?Number(x.validityDays||1):0}))})});
 const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Checkout is not available yet");
 if(typeof window.yp!=="function")throw new Error("YouCan Pay payment library could not load");
@@ -916,7 +921,7 @@ $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdmin
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
 document.querySelectorAll(".category-btn").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.cat,btn)));
 $("year").textContent=new Date().getFullYear();
-if(!translations[language])language="en";applyLanguage();loadStoreProducts();checkOrderDelivery();
+if(!translations[language])language="en";applyLanguage();loadStoreProducts();initializeCurrency();checkOrderDelivery();
 const motionObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("motion-visible");motionObserver.unobserve(entry.target)}}),{threshold:.12}):null;
 if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.footer-inner").forEach(el=>{el.classList.add("motion-watch");motionObserver.observe(el)});
 
