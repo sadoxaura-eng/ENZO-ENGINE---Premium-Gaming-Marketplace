@@ -41,13 +41,13 @@ export default async function handler(req, res) {
       WHERE id = ANY(${ids}::text[])
         AND is_active = TRUE
         AND is_maintenance = FALSE
-        AND delivery_type = 'key'
+        AND delivery_type IN ('key','apk','update','link')
     `;
 
     if (products.length !== ids.length) {
       return jsonError(res, 409, "One or more products are not ready for sale");
     }
-    if (products.some(p => Number(p.keys_available) < quantities.get(p.id))) {
+    if (products.some(p => p.delivery_type === "key" && Number(p.keys_available) < quantities.get(p.id))) {
       return jsonError(res, 409, "Not enough keys in stock for one or more products");
     }
     if (products.some(p => p.currency !== "MAD")) {
