@@ -82,8 +82,9 @@ export default async function handler(req, res) {
     const paidOrders = await sql`SELECT id FROM orders WHERE id=${orderId} AND status='paid' AND provider_transaction_id=${transactionId} LIMIT 1`;
     if (!paidOrders.length) return res.status(409).json({ error: "Order payment state mismatch" });
 
-    const items = await sql`SELECT id, product_id, product_name, quantity FROM order_items WHERE order_id=${orderId} ORDER BY id`;
+    const items = await sql`SELECT i.id, i.product_id, i.product_name, i.quantity, p.delivery_type FROM order_items i JOIN products p ON p.id=i.product_id WHERE i.order_id=${orderId} ORDER BY i.id`;
     for (const item of items) {
+      if (item.delivery_type !== "key") continue;
       const existing = await sql`SELECT COUNT(*)::int AS count FROM order_deliveries WHERE order_item_id=${item.id}`;
       const missing = Number(item.quantity) - Number(existing[0]?.count || 0);
       if (missing <= 0) continue;
@@ -110,7 +111,7 @@ export default async function handler(req, res) {
       `;
     }
     const delivered = await sql`SELECT COUNT(*)::int AS count FROM order_deliveries d JOIN order_items i ON i.id=d.order_item_id WHERE i.order_id=${orderId}`;
-    const expectedKeys = items.reduce((n, item) => n + Number(item.quantity), 0);
+    const expectedKeys = items.filter(item => item.delivery_type === "key").reduce((n, item) => n + Number(item.quantity), 0);
     if (Number(delivered[0]?.count || 0) !== expectedKeys) {
       console.error("Paid order is awaiting key inventory:", orderId);
       return res.status(503).json({ error: "Payment confirmed; key delivery is retrying" });
