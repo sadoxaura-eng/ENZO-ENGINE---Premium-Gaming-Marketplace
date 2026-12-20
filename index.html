@@ -477,7 +477,6 @@ main{padding:0 14px}
 <div class="modal-head"><h2 id="adminLoginHeading">Admin Login</h2><button class="close" onclick="closeModal('adminLoginModal')">×</button></div>
 <p id="adminLoginHelp" style="color:var(--muted);margin:10px 0">Enter admin password</p>
 <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;margin:8px 0 12px">
-<div id="adminCaptcha" style="margin:12px 0;min-height:65px"></div>
 <p id="adminLoginError" style="color:#ff6b7a;min-height:20px;margin:4px 0 10px"></p>
 <button class="btn" id="adminLoginSubmit" style="width:100%" onclick="submitAdminLogin()">Login</button>
 </div>
@@ -487,7 +486,6 @@ main{padding:0 14px}
 <div class="modal-content">
 <div class="modal-head"><h2>Secure Payment</h2><button class="close" onclick="closeModal('paymentModal')">×</button></div>
 <p id="paymentStatus" style="color:var(--muted);line-height:1.6;margin:10px 0">Preparing secure payment...</p>
-<div id="checkoutCaptcha" style="margin:12px 0;min-height:65px"></div>
 <button class="btn" id="startCheckoutButton" style="width:100%;margin:8px 0 14px" onclick="startCheckoutWithCaptcha()">Continue securely</button>
 <div id="youcanPayment"></div>
 <button class="btn" id="confirmPaymentButton" style="width:100%;margin-top:18px;display:none" onclick="confirmYouCanPayment()">Confirm Payment</button>
@@ -496,7 +494,6 @@ main{padding:0 14px}
 
 <div class="toast" id="toast"></div>
 
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="https://youcanpay.com/yp.js"></script>
 <script>
 "use strict";
@@ -624,52 +621,18 @@ $("detailContent").innerHTML='<div class="detail-emoji">'+escapeHTML(p.emoji||"�
 $("detailModal").classList.add("show");
 }
 let youcanPaymentElement=null;
-let captchaSiteKey=null;
-const captchaWidgets={};
-const captchaTokens={};
-async function loadCaptchaConfig(){
- if(captchaSiteKey)return captchaSiteKey;
- const r=await fetch("/api/captcha-config",{cache:"no-store"});
- const d=await r.json().catch(()=>({}));
- if(!r.ok||!d.siteKey)throw new Error("CAPTCHA is not configured yet. Contact the store administrator.");
- captchaSiteKey=d.siteKey;return captchaSiteKey;
-}
-async function mountCaptcha(containerId,action){
- const container=$(containerId);if(!container)return;
- container.innerHTML="";
- captchaTokens[containerId]="";
- try{
-  const siteKey=await loadCaptchaConfig();
-  for(let i=0;i<30&&!window.turnstile;i++)await new Promise(resolve=>setTimeout(resolve,200));
-  if(!window.turnstile)throw new Error("CAPTCHA service could not load. Check your connection.");
-  if(captchaWidgets[containerId]){try{window.turnstile.remove(captchaWidgets[containerId])}catch{}}
-  captchaWidgets[containerId]=window.turnstile.render(container,{
-   sitekey:siteKey,theme:"dark",action,
-   callback:token=>{captchaTokens[containerId]=token},
-   "expired-callback":()=>{captchaTokens[containerId]=""}
-  });
- }catch(error){container.textContent=error.message}
-}
-function captchaToken(containerId){
- const token=captchaTokens[containerId];
- if(!token){showToast(language==="ar"?"أكد اختبار الحماية CAPTCHA أولاً":"Please complete the CAPTCHA first");return null}
- captchaTokens[containerId]="";
- try{window.turnstile.reset(captchaWidgets[containerId])}catch{}
- return token;
-}
+let youcanPaymentElement=null;
 async function checkout(){
 if(!cart.length){showToast(language==="ar"?"السلة فارغة":"Your cart is empty");return}
 closeModal("cartModal");$("paymentModal").classList.add("show");
-$("paymentStatus").textContent=language==="ar"?"أكد اختبار الحماية ثم اضغط متابعة.":"Complete the security check, then tap Continue.";
+$("paymentStatus").textContent=language==="ar"?"اضغط متابعة لبدء الدفع.":"Tap Continue to start payment.";
 $("youcanPayment").innerHTML="";$("confirmPaymentButton").style.display="none";
 $("startCheckoutButton").style.display="block";$("startCheckoutButton").disabled=false;
-await mountCaptcha("checkoutCaptcha","checkout");
 }
 async function startCheckoutWithCaptcha(){
-const captcha=captchaToken("checkoutCaptcha");if(!captcha)return;
 const button=$("startCheckoutButton");button.disabled=true;button.textContent="Loading secure checkout...";
 try{
-const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty})),captchaToken:captcha})});
+const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty}))})});
 const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Checkout is not available yet");
 if(typeof window.yp!=="function")throw new Error("YouCan Pay payment library could not load");
@@ -709,13 +672,11 @@ $("adminLoginHelp").textContent=ar?"أدخل كلمة مرور المسؤول":"
 $("adminPassword").placeholder=ar?"كلمة المرور":"Password";
 $("adminLoginSubmit").textContent=ar?"دخول":"Login";
 $("adminLoginModal").classList.add("show");
-mountCaptcha("adminCaptcha","admin_login");
 }
 async function submitAdminLogin(){
 const pass=$("adminPassword").value,button=$("adminLoginSubmit");button.disabled=true;
 try{
-const captcha=captchaToken("adminCaptcha");if(!captcha){button.disabled=false;return}
-const response=await fetch("/api/admin/auth",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:pass,captchaToken:captcha})});
+const response=await fetch("/api/admin/auth",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:pass})});
 const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Login failed");
 adminUnlocked=true;closeModal("adminLoginModal");$("adminPanel").style.display="block";
