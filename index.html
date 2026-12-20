@@ -750,36 +750,57 @@ main{padding:0 14px}
 <script>
 "use strict";
 
-/* Hidden audio-only playback using the uploaded MP4 soundtrack. */
+/* Background soundtrack: try autoplay, then start on the visitor's first interaction
+   when the browser blocks audible autoplay. The visitor can always pause it. */
 let enzoMusicOn=false;
+let enzoMusicAutoplayPending=true;
 function setMusicButton(on){
  const button=document.getElementById("musicToggle");
  const label=document.getElementById("musicLabel");
  if(!button||!label)return;
  enzoMusicOn=on;
  button.classList.toggle("playing",on);
- label.textContent=on?"MUSIC ON":"MUSIC OFF";
+ label.textContent=on?"MUSIC ON":(enzoMusicAutoplayPending?"TAP FOR MUSIC":"MUSIC OFF");
+}
+async function startEnzoMusic(){
+ const audio=document.getElementById("backgroundMusic");
+ if(!audio||enzoMusicOn)return false;
+ try{
+  await audio.play();
+  enzoMusicAutoplayPending=false;
+  setMusicButton(true);
+  return true;
+ }catch(error){
+  enzoMusicAutoplayPending=true;
+  setMusicButton(false);
+  console.info("Audible autoplay is restricted by this browser; waiting for first visitor interaction.");
+  return false;
+ }
 }
 async function toggleEnzoMusic(){
  const audio=document.getElementById("backgroundMusic");
  if(!audio)return;
  if(enzoMusicOn){
   audio.pause();
+  enzoMusicAutoplayPending=false;
   setMusicButton(false);
   return;
  }
- try{
-  await audio.play();
-  setMusicButton(true);
- }catch(error){
-  setMusicButton(false);
-  console.warn("Background audio playback was blocked or unavailable:",error);
-  if(typeof showToast==="function")showToast("Tap MUSIC again to start audio");
- }
+ enzoMusicAutoplayPending=false;
+ await startEnzoMusic();
 }
 const backgroundAudio=document.getElementById("backgroundMusic");
-backgroundAudio.addEventListener("pause",()=>setMusicButton(false));
-backgroundAudio.addEventListener("play",()=>setMusicButton(true));
+if(backgroundAudio){
+ backgroundAudio.addEventListener("pause",()=>setMusicButton(false));
+ backgroundAudio.addEventListener("play",()=>{enzoMusicAutoplayPending=false;setMusicButton(true)});
+ // Try immediately; if blocked, start at the first tap/click/key interaction.
+ startEnzoMusic();
+ const resumeOnFirstInteraction=()=>{
+  if(!enzoMusicOn&&enzoMusicAutoplayPending)startEnzoMusic();
+  ["pointerdown","touchstart","keydown","click"].forEach(eventName=>document.removeEventListener(eventName,resumeOnFirstInteraction,true));
+ };
+ ["pointerdown","touchstart","keydown","click"].forEach(eventName=>document.addEventListener(eventName,resumeOnFirstInteraction,{capture:true,passive:true,once:true}));
+}
 // Google AdSense: the base script is loaded in the document head for site verification and Auto ads.
 const ADSENSE_CONFIG={client:"ca-pub-5783346037543103",topSlot:"",bottomSlot:""};
 function initializeAdSense(){
