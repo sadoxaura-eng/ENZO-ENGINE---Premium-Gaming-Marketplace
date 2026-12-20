@@ -886,6 +886,9 @@ const selected=$(inputId)?.files?.[0];
 const file=selected||(inputId==="newImageFile"?autoNewApkIcon:inputId==="editImageFile"?autoEditApkIcon:null);if(!file)return null;
 const status=$(statusId);if(status)status.textContent="Uploading 0%...";
 try{
+const check=await fetch("/api/admin/blob-upload",{method:"GET",credentials:"same-origin",cache:"no-store"});
+const checkData=await check.json().catch(()=>({}));
+if(!check.ok)throw new Error(checkData.error||("Blob setup check failed ("+check.status+")"));
 const sdk=await import("https://esm.sh/@vercel/blob@2.0.0/client");
 const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||("upload."+(kind==="apk"?"apk":"png"));
 const contentType=kind==="apk"?"application/vnd.android.package-archive":(file.type||"image/jpeg");
