@@ -488,6 +488,7 @@ main{padding:0 14px}
 <div class="modal-head"><h2>Secure Payment</h2><button class="close" onclick="closeModal('paymentModal')">×</button></div>
 <p id="paymentStatus" style="color:var(--muted);line-height:1.6;margin:10px 0">Preparing secure payment...</p>
 <div id="checkoutCaptcha" style="margin:12px 0;min-height:65px"></div>
+<button class="btn" id="startCheckoutButton" style="width:100%;margin:8px 0 14px" onclick="startCheckoutWithCaptcha()">Continue securely</button>
 <div id="youcanPayment"></div>
 <button class="btn" id="confirmPaymentButton" style="width:100%;margin-top:18px;display:none" onclick="confirmYouCanPayment()">Confirm Payment</button>
 </div>
@@ -659,10 +660,14 @@ function captchaToken(containerId){
 async function checkout(){
 if(!cart.length){showToast(language==="ar"?"السلة فارغة":"Your cart is empty");return}
 closeModal("cartModal");$("paymentModal").classList.add("show");
-$("paymentStatus").textContent=language==="ar"?"أكد اختبار الحماية ثم أكمل الدفع.":"Complete the security check to continue.";
+$("paymentStatus").textContent=language==="ar"?"أكد اختبار الحماية ثم اضغط متابعة.":"Complete the security check, then tap Continue.";
 $("youcanPayment").innerHTML="";$("confirmPaymentButton").style.display="none";
+$("startCheckoutButton").style.display="block";$("startCheckoutButton").disabled=false;
 await mountCaptcha("checkoutCaptcha","checkout");
+}
+async function startCheckoutWithCaptcha(){
 const captcha=captchaToken("checkoutCaptcha");if(!captcha)return;
+const button=$("startCheckoutButton");button.disabled=true;button.textContent="Loading secure checkout...";
 try{
 const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty})),captchaToken:captcha})});
 const data=await response.json().catch(()=>({}));
@@ -672,9 +677,10 @@ const locale=language==="ar"?"ar":language==="fr"?"fr":"en";
 youcanPaymentElement=window.yp(data.publicKey,{locale}).elements({token:data.token,container:"#youcanPayment"});
 await youcanPaymentElement.mount();
 $("paymentStatus").textContent=language==="ar"?"أدخل معلومات الدفع لإكمال الطلب.":"Enter your payment details to continue.";
-$("confirmPaymentButton").style.display="block";
+$("confirmPaymentButton").style.display="block";button.style.display="none";
 }catch(error){
 $("paymentStatus").textContent=language==="ar"?"الدفع غير متاح حالياً: "+error.message:"Checkout unavailable: "+error.message;
+button.disabled=false;button.textContent="Try again";
 }
 }
 async function confirmYouCanPayment(){
