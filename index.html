@@ -873,27 +873,33 @@ if(motionObserver)document.querySelectorAll(".section-heading,.stat,.admin-box,.
  const bar=document.getElementById("introProgress");
  const label=document.getElementById("introPercent");
  if(!intro||!bar||!label)return;
- let progress=0,loaded=document.readyState==="complete";
+ let progress=0,domReady=document.readyState!=="loading",finished=false;
  const update=()=>{
   bar.style.width=progress+"%";
   label.textContent=progress+"%";
   const track=bar.parentElement;
   if(track)track.setAttribute("aria-valuenow",String(progress));
  };
- const ticker=setInterval(()=>{
-  if(!loaded&&progress<92)progress=Math.min(92,progress+(progress<55?3:1));
-  update();
-  if(loaded&&progress>=100){
-   clearInterval(ticker);
-   setTimeout(()=>intro.classList.add("is-hidden"),380);
-  }
- },45);
- window.addEventListener("load",()=>{
-  loaded=true;
-  const finish=()=>{if(progress<100){progress=Math.min(100,progress+4);update();requestAnimationFrame(finish)}};
+ const hideIntro=()=>{
+  if(finished)return;
+  finished=true;
+  clearInterval(ticker);
+  const finish=()=>{
+   progress=Math.min(100,progress+5);
+   update();
+   if(progress<100)requestAnimationFrame(finish);
+   else setTimeout(()=>intro.classList.add("is-hidden"),250);
+  };
   finish();
- },{once:true});
- if(loaded){progress=100;update();setTimeout(()=>intro.classList.add("is-hidden"),700)}
+ };
+ const ticker=setInterval(()=>{
+  if(!domReady&&progress<92)progress=Math.min(92,progress+(progress<55?3:1));
+  update();
+ },45);
+ if(!domReady)document.addEventListener("DOMContentLoaded",()=>{domReady=true;hideIntro()},{once:true});
+ else hideIntro();
+ // Fail-safe: never leave the intro covering the store if a resource hangs.
+ setTimeout(hideIntro,8000);
 })();
 </script>
 
