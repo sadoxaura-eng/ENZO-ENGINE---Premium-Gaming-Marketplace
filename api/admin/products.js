@@ -70,20 +70,40 @@ export default async function handler(req, res) {
     if (req.method === "PATCH") {
       const body = req.body || {};
       if (body.action === "update") {
-        const { id, name, priceMinor, deliveryUrl } = body;
+        const { id, name, productCode, priceMinor, description = "", category = "Other",
+          emoji = "🎮", deliveryType, deliveryUrl, validityDays = 7,
+          isActive = true, isMaintenance = false } = body;
+        const types = ["apk", "update", "link", "key"];
         if (typeof id !== "string" || typeof name !== "string" || !name.trim() || name.length > 120 ||
+            typeof productCode !== "string" || !/^[A-Za-z0-9_-]{2,40}$/.test(productCode) ||
             !Number.isSafeInteger(priceMinor) || priceMinor < 0 ||
-            (deliveryUrl !== null && deliveryUrl !== undefined && deliveryUrl !== "" && !validUrl(deliveryUrl))) {
-          return fail(res, 400, "Check product name, price and HTTPS URL.");
+            typeof description !== "string" || description.length > 2000 ||
+            typeof category !== "string" || category.length > 60 ||
+            typeof emoji !== "string" || emoji.length > 16 || !types.includes(deliveryType) ||
+            (deliveryType !== "key" && !validUrl(deliveryUrl)) ||
+            (deliveryType === "key" && priceMinor < 1000) ||
+            ![0,1,3,7,15,30].includes(validityDays) ||
+            typeof isActive !== "boolean" || typeof isMaintenance !== "boolean")
+          return fail(res, 400, "Check all product fields, HTTPS URL and price.");
+        const current = await sql`SELECT delivery_type FROM products WHERE id = ${id}`;
+        if (!current.length) return fail(res, 404, "Product not found.");
+        if (current[0].delivery_type !== deliveryType) {
+          const linkedKeys = await sql`SELECT COUNT(*)::int AS count FROM key_inventory WHERE product_id=${id}`;
+          if (linkedKeys[0].count > 0) return fail(res, 409, "Delivery type cannot be changed while this product has key inventory.");
         }
-        const rows = await sql`
-          UPDATE products SET name = ${name.trim()}, price_minor = ${priceMinor},
-            delivery_url = CASE WHEN delivery_type = 'key' THEN NULL
-              ELSE ${deliveryUrl || null} END,
-            updated_at = NOW()
-          WHERE id = ${id} RETURNING id
+        await sql`
+          UPDATE products SET product_code=${productCode}, name=${name.trim()},
+            description=${description}, category=${category}, emoji=${emoji},
+            price_minor=${priceMinor}, delivery_type=${deliveryType},
+            delivery_url=CASE WHEN ${deliveryType}='key' THEN NULL ELSE ${deliveryUrl.trim()} END,
+            validity_days=${validityDays}, is_maintenance=${isMaintenance},
+            is_active=CASE WHEN ${isMaintenance} THEN FALSE
+              WHEN ${deliveryType}='key' THEN ${isActive} AND EXISTS
+                (SELECT 1 FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available')
+              ELSE ${isActive} END,
+            updated_at=NOW()
+          WHERE id=${id}
         `;
-        if (!rows.length) return fail(res, 404, "Product not found.");
         return res.status(200).json({ ok: true, updated: true });
       }
       const { id, isMaintenance } = body;
@@ -105,9 +125,14 @@ export default async function handler(req, res) {
     if (req.method === "DELETE") {
       const id = req.body?.id;
       if (typeof id !== "string") return fail(res, 400, "Product id is required.");
-      const rows = await sql`UPDATE products SET is_active = FALSE, updated_at = NOW() WHERE id = ${id} RETURNING id`;
+      const sold = await sql`SELECT COUNT(*)::int AS count FROM order_items WHERE product_id=${id}`;
+      const assigned = await sql`SELECT COUNT(*)::int AS count FROM key_inventory WHERE product_id=${id} AND status='assigned'`;
+      if ((sold[0]?.count || 0) > 0 || (assigned[0]?.count || 0) > 0)
+        return fail(res, 409, "This product has sales or assigned keys. Use Hide to preserve order history.");
+      await sql`DELETE FROM key_inventory WHERE product_id=${id}`;
+      const rows = await sql`DELETE FROM products WHERE id=${id} RETURNING id`;
       if (!rows.length) return fail(res, 404, "Product not found.");
-      return res.status(200).json({ ok: true, deactivated: true });
+      return res.status(200).json({ ok: true, deleted: true });
     }
     res.setHeader("Allow", "GET, POST, PATCH, DELETE");
     return fail(res, 405, "Method not allowed");
