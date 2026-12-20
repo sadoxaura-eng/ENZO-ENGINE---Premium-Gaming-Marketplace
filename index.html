@@ -40,7 +40,13 @@ animation:removeIntro .8s ease 4.1s forwards;pointer-events:none
 #intro:after{width:48vw;height:48vw;max-width:410px;max-height:410px;border-color:#925cff55;animation-direction:reverse;animation-duration:6s}
 @keyframes removeIntro{to{opacity:0;visibility:hidden}}
 @keyframes introOrbit{to{transform:rotate(360deg)}}
-.intro-character{position:relative;z-index:1;width:clamp(155px,32vw,245px);height:clamp(170px,34vw,265px);margin-bottom:3px;filter:drop-shadow(0 0 22px #24c8ff65);animation:characterEnter 1.05s cubic-bezier(.16,1,.3,1) both,introFloat 2.8s ease-in-out 1.05s infinite}
+.intro-character{position:relative;z-index:1;width:clamp(230px,43vw,350px);height:clamp(275px,51vw,420px);margin-bottom:-22px;filter:drop-shadow(0 0 30px #24c8ff85) drop-shadow(0 0 55px #925cff55);animation:characterEnter 1.15s cubic-bezier(.16,1,.3,1) both,introFloat 2.8s ease-in-out 1.15s infinite}
+.intro-character:before{content:"";position:absolute;inset:12% 8% 8%;border-radius:50%;background:radial-gradient(ellipse,#24c8ff28,transparent 68%);filter:blur(18px);z-index:-1}
+.intro-character svg{width:100%;height:100%;overflow:visible}
+.intro-character .eye-glow{filter:url(#neon);animation:eyePulse 1.8s ease-in-out infinite alternate}
+@keyframes eyePulse{to{opacity:.62;filter:url(#neon) brightness(1.5)}}
+.intro-character .hair-shine{animation:hairPulse 2.4s ease-in-out infinite alternate}
+@keyframes hairPulse{to{opacity:.45}}
 .intro-character svg{width:100%;height:100%;overflow:visible}
 @keyframes characterEnter{0%{opacity:0;transform:translateY(90px) scale(.72) rotate(-8deg)}70%{opacity:1;transform:translateY(-8px) scale(1.04) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 @keyframes introFloat{50%{transform:translateY(-9px)}}
@@ -284,26 +290,55 @@ main{padding:0 14px}
 
 <div id="intro">
 <div class="intro-character" aria-hidden="true">
-<svg viewBox="0 0 240 260" role="img">
+<svg viewBox="0 0 360 430" role="img" xmlns="http://www.w3.org/2000/svg">
 <defs>
-<linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30d9ff"/><stop offset=".48" stop-color="#5651d9"/><stop offset="1" stop-color="#a34cff"/></linearGradient>
-<linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24234e"/><stop offset="1" stop-color="#090916"/></linearGradient>
-<filter id="neon"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="eeHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f7ff"/><stop offset=".35" stop-color="#8cecff"/><stop offset=".72" stop-color="#4c58c9"/><stop offset="1" stop-color="#171633"/></linearGradient>
+ <linearGradient id="eeSkin" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffe4d7"/><stop offset=".55" stop-color="#e9b8b2"/><stop offset="1" stop-color="#a96d85"/></linearGradient>
+ <linearGradient id="eeArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32dcff"/><stop offset=".45" stop-color="#5554d8"/><stop offset="1" stop-color="#17162e"/></linearGradient>
+ <linearGradient id="eeCloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29284e"/><stop offset="1" stop-color="#090b1b"/></linearGradient>
+ <filter id="eeNeon"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="eeShadow"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
-<ellipse cx="120" cy="244" rx="68" ry="9" fill="#24c8ff" opacity=".22"/>
-<path d="M58 244 70 150Q77 119 104 112L136 112Q166 119 174 151L185 244 151 244 142 179 98 179 89 244Z" fill="url(#cloak)" stroke="#5454b7" stroke-width="2"/>
-<path d="M77 151 45 190 57 205 91 180M163 151 195 190 183 205 149 180" fill="#17172f" stroke="url(#armor)" stroke-width="5" stroke-linejoin="round"/>
-<path d="M91 118 82 87 91 45 120 25 149 45 158 87 149 118 137 139 103 139Z" fill="url(#cloak)" stroke="url(#armor)" stroke-width="3"/>
-<path d="M88 74 91 43 120 19 149 43 153 76 139 61 120 54 101 62Z" fill="#111126" stroke="#7770ed" stroke-width="3"/>
-<path d="M94 81 107 73 120 78 133 73 146 81 140 107 120 119 100 107Z" fill="#202044" stroke="#24c8ff" stroke-width="2"/>
-<path d="M101 91 114 87 120 91 126 87 139 91 132 99 120 102 108 99Z" fill="#25d9ff" filter="url(#neon)"/>
-<path d="M100 117 120 130 140 117 158 151 142 179 98 179 82 151Z" fill="url(#armor)" stroke="#8b78ff" stroke-width="2"/>
-<path d="M120 132 110 158 120 171 130 158Z" fill="#0c1026" stroke="#24d9ff" stroke-width="2"/>
-<path d="M80 153 99 165 92 194 68 184ZM160 153 141 165 148 194 172 184Z" fill="#202044" stroke="#24c8ff" stroke-width="2"/>
-<path d="M97 178 143 178 151 239 127 239 120 211 113 239 89 239Z" fill="#101326" stroke="#5756b9" stroke-width="2"/>
-<path d="M88 239 116 239 113 252 78 252ZM124 239 152 239 162 252 127 252Z" fill="#202044" stroke="#24c8ff" stroke-width="2"/>
-<path d="M53 120 38 142M187 120 202 142" stroke="#24c8ff" stroke-width="3" stroke-linecap="round" filter="url(#neon)"/>
-<path d="M63 55 48 78M177 55 192 78" stroke="#925cff" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="180" cy="405" rx="112" ry="13" fill="#24c8ff" opacity=".22" filter="url(#eeShadow)"/>
+<!-- flowing hair behind the shoulders -->
+<path d="M93 142 54 75 103 91 72 27 143 73 157 12 193 70 245 22 235 91 300 59 267 133 284 204 250 275 105 277 74 205Z" fill="#20204d" stroke="#5364dd" stroke-width="3"/>
+<path d="M105 113 77 45 137 91 155 28 177 94 235 43 218 113 276 84 239 158Z" fill="url(#eeHair)" stroke="#8deaff" stroke-width="2"/>
+<!-- jacket and shoulders -->
+<path d="M126 245 78 271Q47 294 35 373L77 397 117 343 128 420 232 420 244 343 283 397 325 373Q313 294 282 271L234 245Z" fill="url(#eeCloth)" stroke="#5962c9" stroke-width="4"/>
+<path d="M125 258 180 300 235 258 263 286 226 350 180 382 134 350 97 286Z" fill="url(#eeArmor)" stroke="#36dfff" stroke-width="3"/>
+<path d="M180 300 162 352 180 382 198 352Z" fill="#0a142c" stroke="#9c70ff" stroke-width="3"/>
+<path d="M80 287 120 300 100 355 58 367ZM280 287 240 300 260 355 302 367Z" fill="#20244b" stroke="#28cfff" stroke-width="3"/>
+<path d="M130 248 112 286 145 313 180 300 215 313 248 286 230 248Z" fill="#11172e" stroke="#7774f2" stroke-width="3"/>
+<path d="M75 375 112 354 104 410 66 397ZM285 375 248 354 256 410 294 397Z" fill="#151832" stroke="#24c8ff" stroke-width="2"/>
+<!-- neck -->
+<path d="M151 220 151 270Q180 295 209 270L209 220Z" fill="url(#eeSkin)" stroke="#b77e9a" stroke-width="2"/>
+<!-- face -->
+<path d="M111 125Q112 79 180 75Q248 79 249 125L238 197Q230 238 180 253Q130 238 122 197Z" fill="url(#eeSkin)" stroke="#f2c7df" stroke-width="2.5"/>
+<path d="M111 157 95 142 108 190 123 205ZM249 157 265 142 252 190 237 205Z" fill="#d99eaa" stroke="#f2c7df" stroke-width="2"/>
+<!-- ears -->
+<path d="M115 167Q91 151 99 184Q105 205 124 199M245 167Q269 151 261 184Q255 205 236 199" fill="#eab7b5" stroke="#d99cae" stroke-width="2"/>
+<!-- eyes and brows -->
+<path d="M126 158Q148 139 168 157L163 177Q145 190 129 174Z" fill="#f8f7ff" stroke="#28254c" stroke-width="3"/>
+<path d="M192 157Q212 139 234 158L231 174Q215 190 197 177Z" fill="#f8f7ff" stroke="#28254c" stroke-width="3"/>
+<ellipse class="eye-glow" cx="149" cy="166" rx="8" ry="12" fill="#18dfff"/>
+<ellipse class="eye-glow" cx="213" cy="166" rx="8" ry="12" fill="#18dfff"/>
+<ellipse cx="151" cy="166" rx="3" ry="8" fill="#10152d"/>
+<ellipse cx="215" cy="166" rx="3" ry="8" fill="#10152d"/>
+<circle cx="153" cy="161" r="3" fill="white"/><circle cx="217" cy="161" r="3" fill="white"/>
+<path d="M124 151 166 145M194 145 236 151" stroke="#30284d" stroke-width="7" stroke-linecap="round"/>
+<!-- nose, mouth, facial detail -->
+<path d="M179 171 172 198 182 201" fill="none" stroke="#b77e91" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M161 218Q180 228 199 216Q182 240 161 218Z" fill="#8e486b"/>
+<path d="M165 219Q181 222 195 218" fill="none" stroke="#ffe0e8" stroke-width="2"/>
+<path d="M136 199 143 203M217 203 224 199" stroke="#d58eaa" stroke-width="2" stroke-linecap="round"/>
+<!-- dramatic layered fringe framing a clearly visible face -->
+<path d="M103 143Q83 81 130 48Q157 27 188 43Q226 23 255 71Q273 103 252 151L239 135 230 93 207 119 194 78 174 129 160 91 143 143 129 124 119 164Z" fill="url(#eeHair)" stroke="#a4edff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M105 112Q125 51 163 45M186 48Q220 44 246 91M126 126 145 77M202 112 224 68" fill="none" stroke="#e4fbff" stroke-width="5" stroke-linecap="round" opacity=".72"/>
+<path class="hair-shine" d="M111 105Q135 55 164 51M211 55Q239 71 247 102" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<!-- ear tech and collar accents -->
+<path d="M105 184 92 195 105 208M255 184 268 195 255 208" fill="none" stroke="#24dfff" stroke-width="4" filter="url(#eeNeon)"/>
+<path d="M127 271 148 289 180 300 212 289 233 271" fill="none" stroke="#b17aff" stroke-width="4"/>
+<path d="M62 331 97 318M298 331 263 318M87 385 111 371M273 385 249 371" stroke="#24dfff" stroke-width="4" stroke-linecap="round" filter="url(#eeNeon)"/>
 </svg>
 </div>
 <div class="intro-slash"></div>
