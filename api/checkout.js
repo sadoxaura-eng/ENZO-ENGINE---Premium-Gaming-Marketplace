@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { getDb, ensureSchema } from "../lib/db.js";
 
 function jsonError(res, status, message) {
@@ -74,9 +74,11 @@ export default async function handler(req, res) {
     }
 
     const orderId = randomUUID();
+    const accessToken = randomBytes(32).toString("hex");
+    const accessTokenHash = createHash("sha256").update(accessToken).digest("hex");
     await sql`
-      INSERT INTO orders (id, amount_minor, currency, status)
-      VALUES (${orderId}, ${amountMinor}, 'MAD', 'pending')
+      INSERT INTO orders (id, amount_minor, currency, status, access_token_hash)
+      VALUES (${orderId}, ${amountMinor}, 'MAD', 'pending', ${accessTokenHash})
     `;
     for (const line of lineItems) {
       await sql`
@@ -116,7 +118,7 @@ export default async function handler(req, res) {
     }
 
     await sql`UPDATE orders SET provider_token_id = ${tokenId} WHERE id = ${orderId}`;
-    return res.status(200).json({ orderId, token: tokenId, publicKey, currency: "MAD", amountMinor });
+    return res.status(200).json({ orderId, accessToken, token: tokenId, publicKey, currency: "MAD", amountMinor });
   } catch (error) {
     console.error("Checkout failed:", error?.message || error);
     return jsonError(res, 500, "Could not create checkout");
