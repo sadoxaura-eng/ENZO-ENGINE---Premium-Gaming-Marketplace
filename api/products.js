@@ -14,7 +14,7 @@ export default async function handler(req, res) {
       FROM products
       WHERE is_active = TRUE AND is_maintenance = FALSE
         AND ((delivery_type IN ('apk','update','link') AND delivery_url IS NOT NULL)
-          OR (delivery_type = 'key' AND file_key IS NOT NULL))
+          OR (delivery_type = 'key' AND EXISTS (SELECT 1 FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available')))
       ORDER BY created_at DESC
     `;
     return res.status(200).json({ products: rows.map(p => ({

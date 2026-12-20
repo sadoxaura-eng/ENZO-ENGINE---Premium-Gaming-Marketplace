@@ -75,7 +75,7 @@ export default async function handler(req, res) {
         UPDATE products SET is_maintenance = ${isMaintenance},
           is_active = CASE WHEN ${isMaintenance} THEN FALSE
             WHEN delivery_type IN ('apk','update','link') AND delivery_url IS NOT NULL THEN TRUE
-            WHEN delivery_type = 'key' AND EXISTS (SELECT 1 FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') THEN TRUE
+            WHEN delivery_type = 'key' THEN EXISTS (SELECT 1 FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available')
             ELSE is_active END,
           updated_at = NOW()
         WHERE id = ${id} RETURNING id

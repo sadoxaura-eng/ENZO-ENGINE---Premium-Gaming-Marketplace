@@ -671,7 +671,7 @@ async function addProduct(){
 const name=$("newName").value.trim(),price=Number($("newPrice").value);
 const productCode=$("newCode").value.trim(),deliveryType=$("newType").value,deliveryUrl=$("newUrl").value.trim();
 const isMaintenance=$("newMaintenance").checked;
-const keys=deliveryType==="key"?$("newKeys").value.split(/\\r?\\n/).map(k=>k.trim()).filter(Boolean):[];
+const keys=deliveryType==="key"?$("newKeys").value.split(/\r?\n/).map(k=>k.trim()).filter(Boolean):[];
 const validityDays=Number($("newValidity").value);
 if(!name||!productCode||$("newPrice").value===""||!Number.isFinite(price)||price<0){showToast("Enter product name, unique code and valid price");return}
 if(!/^[A-Za-z0-9_-]{2,40}$/.test(productCode)){showToast("Product code: use 2-40 letters, numbers, - or _");return}
@@ -686,7 +686,7 @@ await renderAdmin();await loadStoreProducts();showToast(data.message||"Product s
 }catch(error){showToast(error.message)}
 }
 async function addMoreKeys(productId){
-const keys=$("keys_"+productId).value.split(/\\r?\\n/).map(k=>k.trim()).filter(Boolean);
+const keys=$("keys_"+productId).value.split(/\r?\n/).map(k=>k.trim()).filter(Boolean);
 if(!keys.length){showToast("Paste keys, one per line");return}
 try{const r=await fetch("/api/admin/keys",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({productId,keys})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Could not add keys");await renderAdmin();await loadStoreProducts();showToast(d.added+" keys added");}catch(e){showToast(e.message)}
 }
@@ -696,9 +696,9 @@ try{const r=await fetch("/api/order?order="+encodeURIComponent(order),{cache:"no
 if(r.status===202){showToast("Payment is being verified. Refresh this page shortly.");return}
 if(!r.ok)throw new Error(d.error||"Could not load order");
 if(!d.keys?.length){showToast("Payment confirmed. Key delivery is being retried; refresh shortly.");return}
-const text=d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+" | Expiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\\n");
-alert("ENZO ENGINE — Your purchased keys\\n\\n"+d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+"\\nExpiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\\n\\n"));
-try{await navigator.clipboard.writeText(d.keys.map(k=>k.key_value).join("\\n"));showToast("Your keys were copied");}catch{}
+const text=d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+" | Expiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\n");
+alert("ENZO ENGINE — Your purchased keys\\n\\n"+d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+"\nExpiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\n\n"));
+try{await navigator.clipboard.writeText(d.keys.map(k=>k.key_value).join("\n"));showToast("Your keys were copied");}catch{}
 }catch(e){showToast(e.message)}
 }
 async function toggleMaintenance(id,isMaintenance){
