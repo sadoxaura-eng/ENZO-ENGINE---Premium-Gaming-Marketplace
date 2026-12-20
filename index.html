@@ -373,13 +373,13 @@ main{padding:0 14px}
 </div>
 <button class="btn danger small" onclick="logoutAdmin()" data-i="logout">Logout</button>
 </div>
-<div class="notice" data-i="demoNotice">Demo dashboard: products are saved in this browser only. A real shared marketplace requires a backend and database.</div>
+<div class="notice" data-i="demoNotice">Products are managed in the secure server database. New products stay inactive until a private file is uploaded.</div>
 
 <div class="admin-box">
 <h3 data-i="addProduct">➕ Add New Product</h3>
 <div class="admin-grid">
 <input id="newName" placeholder="Product name">
-<input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (USD)">
+<input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (MAD)">
 <select id="newCategory">
 <option value="Apps" data-i="apps">Apps</option>
 <option value="Gaming" data-i="gaming">Gaming</option>
@@ -532,7 +532,7 @@ document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(tr(k)
 $("language").value=language;
 $("search").placeholder=language==="ar"?"ابحث عن المنتجات...":language==="fr"?"Rechercher des produits...":language==="es"?"Buscar productos...":language==="hi"?"उत्पाद खोजें...":language==="tr"?"Ürün ara...":language==="zh"?"搜索产品...":language==="pt"?"Pesquisar produtos...":"Search products...";
 $("newName").placeholder=language==="ar"?"اسم المنتج":"Product name";
-$("newPrice").placeholder=language==="ar"?"السعر بالدولار":"Price (USD)";
+$("newPrice").placeholder=language==="ar"?"السعر بالدرهم المغربي":"Price (MAD)";
 $("newEmoji").placeholder=language==="ar"?"رمز المنتج":"Product emoji";
 $("newDescription").placeholder=language==="ar"?"وصف المنتج":"Product description";
 document.querySelectorAll(".category-btn").forEach(btn=>{const k=btn.dataset.i||"";btn.textContent=tr(k)});
@@ -600,21 +600,53 @@ $("adminPassword").placeholder=ar?"كلمة المرور":"Password";
 $("adminLoginSubmit").textContent=ar?"دخول":"Login";
 $("adminLoginModal").classList.add("show");
 }
-function submitAdminLogin(){
-const pass=$("adminPassword").value;
-if(pass==="ENZO2026"){
-adminUnlocked=true;closeModal("adminLoginModal");
-$("adminPanel").style.display="block";renderAdmin();
-$("adminPanel").scrollIntoView({behavior:"smooth"});
-}else{
-$("adminLoginError").textContent=language==="ar"?"كلمة المرور غير صحيحة":"Incorrect password";
-$("adminPassword").value="";$("adminPassword").focus();
+async function submitAdminLogin(){
+const pass=$("adminPassword").value,button=$("adminLoginSubmit");button.disabled=true;
+try{
+const response=await fetch("/api/admin/auth",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:pass})});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Login failed");
+adminUnlocked=true;closeModal("adminLoginModal");$("adminPanel").style.display="block";
+await renderAdmin();$("adminPanel").scrollIntoView({behavior:"smooth"});
+}catch(error){$("adminLoginError").textContent=language==="ar"?"كلمة المرور غير صحيحة أو الخادم غير جاهز":error.message;$("adminPassword").value="";$("adminPassword").focus()}
+finally{button.disabled=false}
 }
+async function logoutAdmin(){
+try{await fetch("/api/admin/auth",{method:"DELETE",credentials:"same-origin"})}catch(e){}
+adminUnlocked=false;$("adminPanel").style.display="none";$("marketplace").scrollIntoView({behavior:"smooth"});
 }
-function logoutAdmin(){adminUnlocked=false;$("adminPanel").style.display="none";$("marketplace").scrollIntoView({behavior:"smooth"})}
-function renderAdmin(){$("adminProducts").innerHTML=products.length?products.map(p=>'<div class="admin-item"><div><strong>'+escapeHTML(p.name)+'</strong><br><small>'+money(p.price)+' · '+escapeHTML(p.category)+'</small></div><button class="btn danger small" onclick="deleteProduct(\''+p.id+'\')">'+(language==="ar"?"حذف":"Delete")+'</button></div>').join(""):'<p>'+tr("noProducts")+'</p>'}
-function addProduct(){const name=$("newName").value.trim(),price=Number($("newPrice").value);if(!name||$("newPrice").value===""||!Number.isFinite(price)||price<0){showToast(language==="ar"?"أدخل الاسم والسعر بشكل صحيح":"Enter a name and valid price");return}products.push({id:"p"+Date.now(),name,price,category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim()});save(STORAGE.products,products);$("newName").value="";$("newPrice").value="";$("newEmoji").value="";$("newDescription").value="";renderProducts();renderAdmin();showToast(language==="ar"?"تمت إضافة المنتج":"Product added")}
-function deleteProduct(id){products=products.filter(p=>p.id!==id);cart=cart.filter(x=>x.id!==id);saveState();renderProducts();renderCart();renderAdmin()}
+async function renderAdmin(){
+$("adminProducts").innerHTML="<p>Loading database products...</p>";
+try{
+const response=await fetch("/api/admin/products",{credentials:"same-origin"}),data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Could not load products");
+const rows=data.products||[];
+$("adminProducts").innerHTML=rows.length?rows.map(p=>{
+const price=(Number(p.price_minor)/100).toFixed(2)+" MAD";
+const status=p.is_active?"Active":(p.file_ready?"Inactive":"Waiting for private file");
+return '<div class="admin-item"><div><strong>'+escapeHTML(p.name)+'</strong><br><small>'+price+' · '+escapeHTML(p.category)+' · '+status+'</small></div><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Deactivate</button></div>';
+}).join(""):"<p>No database products yet.</p>";
+}catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
+}
+async function addProduct(){
+const name=$("newName").value.trim(),price=Number($("newPrice").value);
+if(!name||$("newPrice").value===""||!Number.isFinite(price)||price<10){showToast(language==="ar"?"أدخل الاسم والسعر (10 دراهم على الأقل)":"Enter a name and price of at least 10 MAD");return}
+const payload={id:"prod_"+Date.now(),name,priceMinor:Math.round(price*100),currency:"MAD",category:$("newCategory").value,emoji:$("newEmoji").value.trim()||"🎮",description:$("newDescription").value.trim()};
+try{
+const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Could not save product");
+$("newName").value="";$("newPrice").value="";$("newEmoji").value="";$("newDescription").value="";
+await renderAdmin();showToast(language==="ar"?"تحفظ المنتج في قاعدة البيانات، لكنه غير نشط حتى رفع الملف":"Product saved to database; inactive until its private file is uploaded.");
+}catch(error){showToast(error.message)}
+}
+async function deleteProduct(id){
+if(!confirm(language==="ar"?"واش متأكد تبغي تعطّل هاد المنتج؟":"Deactivate this product?"))return;
+try{
+const response=await fetch("/api/admin/products",{method:"DELETE",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({id})}),data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||"Could not deactivate product");
+await renderAdmin();showToast("Product deactivated");
+}catch(error){showToast(error.message)}
+}
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdminLogin()});
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
