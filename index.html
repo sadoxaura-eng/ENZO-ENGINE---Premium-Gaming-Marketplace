@@ -889,10 +889,10 @@ try{
 const check=await fetch("/api/admin/blob-upload",{method:"GET",credentials:"same-origin",cache:"no-store"});
 const checkData=await check.json().catch(()=>({}));
 if(!check.ok)throw new Error(checkData.error||("Blob setup check failed ("+check.status+")"));
-const sdk=await import("https://esm.sh/@vercel/blob@2.0.0/client");
+const sdk=await import("https://esm.sh/@vercel/blob@2.4.0/client");
 const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||("upload."+(kind==="apk"?"apk":"png"));
 const contentType=kind==="apk"?"application/vnd.android.package-archive":(file.type||"image/jpeg");
-const blob=await sdk.upload("products/"+kind+"/"+Date.now()+"-"+safeName,file,{access:"public",handleUploadUrl:"/api/admin/blob-upload",contentType,multipart:kind==="apk",onUploadProgress(e){if(status)status.textContent="Uploading "+Math.round(e.percentage)+"%";}});
+const blob=await sdk.uploadPresigned("products/"+kind+"/"+Date.now()+"-"+safeName,file,{access:"public",handleUploadUrl:"/api/admin/blob-upload",contentType,multipart:kind==="apk",onUploadProgress(e){if(status)status.textContent="Uploading "+Math.round(e.percentage)+"%";}});
 if(status)status.textContent="Uploaded successfully.";return blob.url;
 }catch(error){if(status)status.textContent="Upload failed: "+error.message;throw error}
 }
