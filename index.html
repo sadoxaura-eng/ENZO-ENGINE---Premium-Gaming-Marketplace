@@ -1023,6 +1023,8 @@ try{
 const response=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:cart.map(x=>({id:x.id,quantity:x.qty,validityDays:products.find(p=>p.id===x.id)?.deliveryType==="key"?Number(x.validityDays||1):0}))})});
 const data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Checkout is not available yet");
+if(typeof data.accessToken!=="string"||!data.orderId)throw new Error("Secure order access could not be initialized");
+sessionStorage.setItem("enzo_order_access_"+data.orderId,data.accessToken);
 if(typeof window.yp!=="function")throw new Error("YouCan Pay payment library could not load");
 const locale=language==="ar"?"ar":language==="fr"?"fr":"en";
 youcanPaymentElement=window.yp(data.publicKey,{locale}).elements({token:data.token,container:"#youcanPayment"});
@@ -1211,10 +1213,13 @@ try{const r=await fetch("/api/admin/keys",{method:"POST",headers:{"Content-Type"
 }
 async function checkOrderDelivery(){
 const order=new URLSearchParams(location.search).get("order");if(!order)return;
-try{const r=await fetch("/api/order?order="+encodeURIComponent(order),{cache:"no-store"}),d=await r.json().catch(()=>({}));
+const accessToken=sessionStorage.getItem("enzo_order_access_"+order);
+if(!accessToken){showToast("This order can only be opened in the browser session used to start checkout.");return}
+try{const r=await fetch("/api/order?order="+encodeURIComponent(order),{headers:{Authorization:"Bearer "+accessToken},cache:"no-store"}),d=await r.json().catch(()=>({}));
 if(r.status===202){showToast("Payment is being verified. Refresh this page shortly.");return}
 if(!r.ok)throw new Error(d.error||"Could not load order");
 if(!d.keys?.length){showToast("Payment confirmed successfully.");return}
+sessionStorage.removeItem("enzo_order_access_"+order);
 const text=d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+" | Expiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\n");
 alert("ENZO ENGINE — Your purchased keys\\n\\n"+d.keys.map((k,i)=>"Key "+(i+1)+": "+k.key_value+"\nExpiry: "+(k.expires_at?new Date(k.expires_at).toLocaleString():"No expiry")).join("\n\n"));
 try{await navigator.clipboard.writeText(d.keys.map(k=>k.key_value).join("\n"));showToast("Your keys were copied");}catch{}
