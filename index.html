@@ -872,7 +872,7 @@ async function loadCustomerSession(){
    label.textContent=language==="ar"?"دخول":"Account";
   }
  }catch(error){
-  currentCustomer=null;status.textContent=location.hostname.endsWith(".pages.dev")?"الحساب غير مربوط بخدمات Cloudflare بعد. الواجهة كتفتح، ولكن تسجيل الدخول والطلبات محتاجين نقل API من Vercel إلى Cloudflare.":"تعذر الاتصال بخدمة الحساب: "+error.message;google.style.display="none";logout.style.display="none";orders.style.display="none";
+  currentCustomer=null;status.textContent="تعذر الاتصال بخدمة الحساب: "+error.message;google.style.display="none";logout.style.display="none";orders.style.display="none";
  }
 }
 async function refreshCustomerOrders(){
