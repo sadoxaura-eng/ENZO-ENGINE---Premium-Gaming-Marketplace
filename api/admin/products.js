@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     if (req.method === "GET") {
       const rows = await sql`
         SELECT id, product_code, name, description, category, emoji, price_minor,
-               currency, delivery_type, delivery_url, is_active, is_maintenance,
+               currency, delivery_type, delivery_url, image_url, is_active, is_maintenance,
                (file_key IS NOT NULL) AS file_ready, validity_days, key_duration_prices,
                (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='available') AS keys_available,
                (SELECT COUNT(*)::int FROM key_inventory ki WHERE ki.product_id=products.id AND ki.status='assigned') AS keys_sold
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
       const b = req.body || {};
       const { id, name, description = "", category = "Other", emoji = "🎮",
         priceMinor, currency = "MAD", productCode, deliveryType = "apk",
-        deliveryUrl = "", isMaintenance = false, keys = [], validityDays = 1,
+        deliveryUrl = "", imageUrl = null, isMaintenance = false, keys = [], validityDays = 1,
         keyDurationPrices = deliveryType === "key" ? {"1":priceMinor} : {} } = b;
       const validDurationMap = deliveryType !== "key" || (keyDurationPrices && typeof keyDurationPrices === "object" && !Array.isArray(keyDurationPrices) && Object.keys(keyDurationPrices).length > 0 && Object.entries(keyDurationPrices).every(([day, amount]) => ["1","3","7","15","30"].includes(day) && Number.isSafeInteger(amount) && amount >= 1000) && Number(keyDurationPrices["1"]) === priceMinor);
       const types = ["apk", "update", "link", "key"];
@@ -47,6 +47,7 @@ export default async function handler(req, res) {
             keys.some(k => typeof k !== "string" || k.trim().length < 3 || k.trim().length > 500) ||
             new Set(keys.map(k => k.trim())).size !== keys.length)) ||
           (deliveryType !== "key" && !validUrl(deliveryUrl)) ||
+          (imageUrl !== null && !validUrl(imageUrl)) ||
           (deliveryType === "key" && (priceMinor < 1000 || !validDurationMap))) {
         return fail(res, 400, "Check product code, type, URL and price. Paid keys require at least 10 MAD.");
       }
@@ -54,11 +55,11 @@ export default async function handler(req, res) {
       await sql`
         INSERT INTO products
           (id, product_code, name, description, category, emoji, price_minor, currency,
-           delivery_type, delivery_url, is_active, is_maintenance, validity_days, key_duration_prices)
+           delivery_type, delivery_url, image_url, is_active, is_maintenance, validity_days, key_duration_prices)
         VALUES
           (${id}, ${productCode}, ${name.trim()}, ${description}, ${category}, ${emoji},
            ${priceMinor}, ${currency}, ${deliveryType}, ${isDirect ? deliveryUrl.trim() : null},
-           ${isDirect && !isMaintenance}, ${isMaintenance}, ${validityDays}, ${JSON.stringify(deliveryType==="key"?keyDurationPrices:{})}::jsonb)
+           ${imageUrl ? imageUrl.trim() : null}, ${isDirect && !isMaintenance}, ${isMaintenance}, ${validityDays}, ${JSON.stringify(deliveryType==="key"?keyDurationPrices:{})}::jsonb)
       `;
       if (deliveryType === "key" && keys.length) {
         for (const key of keys) await sql`INSERT INTO key_inventory (product_id, key_value) VALUES (${id}, ${key.trim()})`;
@@ -73,7 +74,7 @@ export default async function handler(req, res) {
       const body = req.body || {};
       if (body.action === "update") {
         const { id, name, productCode, priceMinor, description = "", category = "Other",
-          emoji = "🎮", deliveryType, deliveryUrl, validityDays = 1,
+          emoji = "🎮", deliveryType, deliveryUrl, imageUrl = null, validityDays = 1,
           keyDurationPrices = deliveryType === "key" ? {"1":priceMinor} : {},
           isActive = true, isMaintenance = false } = body;
         const validDurationMap = deliveryType !== "key" || (keyDurationPrices && typeof keyDurationPrices === "object" && !Array.isArray(keyDurationPrices) && Object.keys(keyDurationPrices).length > 0 && Object.entries(keyDurationPrices).every(([day, amount]) => ["1","3","7","15","30"].includes(day) && Number.isSafeInteger(amount) && amount >= 1000) && Number(keyDurationPrices["1"]) === priceMinor);
@@ -85,6 +86,7 @@ export default async function handler(req, res) {
             typeof category !== "string" || category.length > 60 ||
             typeof emoji !== "string" || emoji.length > 16 || !types.includes(deliveryType) ||
             (deliveryType !== "key" && !validUrl(deliveryUrl)) ||
+            (imageUrl !== null && !validUrl(imageUrl)) ||
             (deliveryType === "key" && (priceMinor < 1000 || !validDurationMap)) ||
             ![0,1,3,7,15,30].includes(validityDays) ||
             typeof isActive !== "boolean" || typeof isMaintenance !== "boolean")
@@ -100,6 +102,7 @@ export default async function handler(req, res) {
             description=${description}, category=${category}, emoji=${emoji},
             price_minor=${priceMinor}, delivery_type=${deliveryType},
             delivery_url=CASE WHEN ${deliveryType}='key' THEN NULL ELSE ${(deliveryUrl || "").trim()} END,
+            image_url=${imageUrl ? imageUrl.trim() : null},
             validity_days=${validityDays}, key_duration_prices=${JSON.stringify(deliveryType==="key"?keyDurationPrices:{})}::jsonb, is_maintenance=${isMaintenance},
             is_active=CASE WHEN ${isMaintenance} THEN FALSE
               WHEN ${deliveryType}='key' THEN ${isActive} AND EXISTS
