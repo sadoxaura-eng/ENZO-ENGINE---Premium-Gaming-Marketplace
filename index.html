@@ -440,7 +440,7 @@ main{padding:0 14px}
 
 <div class="toolbar">
 <div class="search-wrap"><input id="search" type="search" placeholder="Search products..." oninput="renderProducts()"></div>
-<select id="currency" onchange="renderProducts();renderCart()">
+<select id="currency" onchange="localStorage.setItem('enzo_currency_manual','1');renderProducts();renderCart()">
 <option value="USD">USD ($)</option>
 <option value="EUR">EUR (€)</option>
 <option value="MAD">MAD (DH)</option>
