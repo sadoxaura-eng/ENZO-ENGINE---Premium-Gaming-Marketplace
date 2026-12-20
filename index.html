@@ -313,6 +313,7 @@ transition:.3s;box-shadow:0 15px 50px #0007;max-width:90%;text-align:center;font
 .ad-slot ins{display:block;min-width:250px;min-height:90px;width:100%;color:var(--muted)}
 .ad-caption{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:8px}
 @media(max-width:680px){.ad-slot{min-height:100px;margin:18px auto 24px;padding:6px}.ad-slot ins{min-height:90px}}
+[dir="rtl"] body{font-family:Tahoma,Arial,sans-serif}[dir="rtl"] .navlinks,[dir="rtl"] .nav-actions,[dir="rtl"] .hero-buttons{direction:rtl}[dir="rtl"] .product-bottom,[dir="rtl"] .product-actions{direction:rtl}[dir="rtl"] .admin-item{direction:rtl;text-align:right}[dir="rtl"] .admin-grid label{direction:rtl}[dir="rtl"] .modal-content{text-align:right}[dir="rtl"] .cart-row{direction:rtl;text-align:right}[dir="rtl"] .footer-inner{direction:rtl}
 [dir="rtl"] .hero:after{right:auto;left:5%}
 [dir="rtl"] .hero:before{right:auto;left:calc(5% + 60px)}
 [dir="rtl"] .cart-count{right:auto;left:-7px}
@@ -874,7 +875,43 @@ function money(v){const c=$("currency")?.value||"MAD";const amount=Number(v)*(ra
 function productPrice(p,days){if(p.deliveryType!=="key")return Number(p.price)||0;const m=p.keyDurationPrices||{"1":Math.round(Number(p.price)*100)};return Number(m[String(days||1)]??m["1"])/100}
 function readDurationPrices(prefix,base){const o={"1":Math.round(Number(base)*100)};for(const d of [3,7,15,30]){const on=$(prefix+"Day"+d+"Enabled")?.checked,v=Number($(prefix+"Day"+d+"Price")?.value);if(on){if(!$(prefix+"Day"+d+"Price").value||!Number.isFinite(v)||v<10){showToast("Enter a valid price (minimum 10 MAD) for "+d+" days");return null}o[String(d)]=Math.round(v*100)}}return o}
 function fillDurationPrices(prefix,map){map=map||{"1":0};for(const d of [3,7,15,30]){const on=Object.prototype.hasOwnProperty.call(map,String(d));$(prefix+"Day"+d+"Enabled").checked=on;$(prefix+"Day"+d+"Price").value=on?(Number(map[String(d)])/100).toFixed(2):""}}
-function showToast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
+function showToast(msg){const el=$("toast");el.textContent=msg;translateArabicDom();el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
+
+/* Arabic UI coverage for static and dynamically rendered interface text. */
+const AR_UI_TEXT={
+"Website Analytics":"تحليلات الموقع","Refresh":"تحديث","Total visitors":"إجمالي الزوار","Today's visitors":"زوار اليوم","Page views":"مشاهدات الصفحات","Active now":"نشطون الآن",
+"Anonymous visitor statistics. Active means seen in the last 5 minutes.":"إحصائيات زوار مجهولة. يُعتبر الزائر نشطاً إذا زار الموقع خلال آخر 5 دقائق.",
+"Add New Product":"إضافة منتج جديد","Key duration prices (MAD)":"أسعار مدة المفتاح (بالدرهم)","1 day(s)":"يوم واحد","3 day(s)":"3 أيام","7 day(s)":"7 أيام","15 day(s)":"15 يوماً","30 day(s)":"30 يوماً",
+"Uses price above":"استخدم السعر أعلاه","Price in MAD":"السعر بالدرهم المغربي","Product name":"اسم المنتج","Product emoji":"رمز المنتج","Product code e.g. ENZO-001":"رمز المنتج مثال ENZO-001",
+"APK Download":"تحميل APK","Update":"تحديث","External Link":"رابط خارجي","Paid Key":"مفتاح مدفوع","Optional HTTPS download URL (or upload APK)":"رابط تحميل HTTPS اختياري أو ارفع ملف APK",
+"APK file":"ملف APK","Choose an APK from your phone.":"اختر ملف APK من هاتفك.","App image":"صورة التطبيق","Optional: add an app cover image.":"اختياري: أضف صورة غلاف للتطبيق.",
+"For key products: paste keys here, one key per line":"للمنتجات التي تحتوي على مفاتيح: ضع كل مفتاح في سطر منفصل",
+"Under maintenance":"قيد الصيانة","Product description":"وصف المنتج","Add Product":"إضافة المنتج","Manage Products":"إدارة المنتجات","Add more keys, one per line":"أضف مفاتيح أخرى، كل مفتاح في سطر",
+"Loading database products...":"جارٍ تحميل منتجات قاعدة البيانات...","No database products yet.":"لا توجد منتجات في قاعدة البيانات حالياً.",
+"Active":"نشط","Inactive":"غير نشط","Out of stock":"نفدت الكمية","Edit All":"تعديل الكل","Resume":"استئناف","Maintenance":"الصيانة","Delete":"حذف","Add keys":"إضافة مفاتيح",
+"Admin Login":"دخول المسؤول","Enter admin password":"أدخل كلمة مرور المسؤول","Password":"كلمة المرور","Login":"دخول","Edit Product":"تعديل المنتج","Save changes":"حفظ التغييرات","Cancel":"إلغاء",
+"Your Cart":"سلة التسوق","Total":"المجموع","Proceed to Checkout":"متابعة إلى الدفع","Demo checkout only. No real payment is processed.":"هذه عملية تجريبية فقط. لا يتم تنفيذ أي دفع حقيقي.",
+"Product Details":"تفاصيل المنتج","Choose key duration":"اختر مدة المفتاح","Buy Now":"اشترِ الآن","Open Link":"فتح الرابط","Download APK":"تحميل APK","From ":"ابتداءً من ",
+"Search products...":"ابحث عن المنتجات...","Default sorting":"الترتيب الافتراضي","Price: Low to High":"السعر: من الأقل إلى الأعلى","Price: High to Low":"السعر: من الأعلى إلى الأقل","Name: A to Z":"الاسم: من A إلى Z",
+"All":"الكل","Apps":"التطبيقات","Gaming":"الألعاب","Tools":"الأدوات","Other":"أخرى","♡ My Wishlist":"♡ قائمة رغباتي","♥ Showing Wishlist · Show All":"♥ عرض قائمة الرغبات · عرض الكل",
+"Toggle wishlist":"تبديل قائمة الرغبات","Advertisement":"إعلان","NEXT LEVEL GAMING MARKETPLACE":"متجر الألعاب للجيل القادم",
+"NEXT GENERATION DIGITAL STORE":"متجر رقمي من الجيل الجديد","ENZO ENGINE CONTROL CENTER":"مركز تحكم ENZO ENGINE",
+"Telegram Support":"دعم تيليجرام","Official Channel":"القناة الرسمية","Loading secure checkout...":"جارٍ تحميل صفحة الدفع الآمنة...",
+"Tap Continue to start payment.":"اضغط على متابعة لبدء الدفع.","Your cart is empty":"سلة التسوق فارغة",
+"Select a new APK only if you want to replace it.":"اختر ملف APK جديداً فقط إذا أردت استبداله.","Current image loaded. Select a new one to replace it.":"تم تحميل الصورة الحالية. اختر صورة جديدة لاستبدالها.","No image uploaded yet.":"لم يتم رفع أي صورة بعد."
+};
+const AR_UI_ATTR={"Search products...":"ابحث عن المنتجات...","Product name":"اسم المنتج","Price in MAD":"السعر بالدرهم المغربي","Product emoji":"رمز المنتج","Product code e.g. ENZO-001":"رمز المنتج مثال ENZO-001","Optional HTTPS download URL (or upload APK)":"رابط تحميل HTTPS اختياري أو ارفع ملف APK","For key products: paste keys here, one key per line":"للمنتجات التي تحتوي على مفاتيح: ضع كل مفتاح في سطر منفصل","Add more keys, one per line":"أضف مفاتيح أخرى، كل مفتاح في سطر"};
+const enzoTextOriginals=new WeakMap(),enzoAttrOriginals=new WeakMap();
+function translateArabicDom(){
+ const isArabic=language==="ar",walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
+ while((node=walker.nextNode())){
+  const current=node.nodeValue;let saved=enzoTextOriginals.get(node);
+  if(!saved&&isArabic){const trimmed=current.trim(),translated=AR_UI_TEXT[trimmed];if(translated){const lead=current.match(/^\\s*/)?.[0]||"",tail=current.match(/\\s*$/)?.[0]||"";saved={original:current,translated:lead+translated+tail};enzoTextOriginals.set(node,saved);node.nodeValue=saved.translated;}}
+  else if(saved){if(isArabic&&current!==saved.translated){saved.original=current;const translated=AR_UI_TEXT[current.trim()];if(translated){const lead=current.match(/^\\s*/)?.[0]||"",tail=current.match(/\\s*$/)?.[0]||"";saved.translated=lead+translated+tail;node.nodeValue=saved.translated;}}else if(!isArabic&&current===saved.translated){node.nodeValue=saved.original;enzoTextOriginals.delete(node);}}
+ }
+ document.querySelectorAll("input,textarea,select,button,[aria-label],[title]").forEach(el=>["placeholder","aria-label","title"].forEach(attr=>{const current=el.getAttribute(attr);if(current===null)return;let saved=enzoAttrOriginals.get(el);if(!saved){saved={};enzoAttrOriginals.set(el,saved);}if(saved[attr]===undefined)saved[attr]=current;const original=saved[attr];if(isArabic&&AR_UI_ATTR[original])el.setAttribute(attr,AR_UI_ATTR[original]);else if(!isArabic&&current!==original)el.setAttribute(attr,original);}));
+}
+
 function applyLanguage(){
 document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
 document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(tr(k))el.textContent=tr(k)});
@@ -888,6 +925,7 @@ $("newCode").placeholder=language==="ar"?"رمز المنتج مثال ENZO-001"
 $("newUrl").placeholder=language==="ar"?"رابط تحميل APK أو Telegram (HTTPS)":"HTTPS download / Telegram URL";
 document.querySelectorAll(".category-btn").forEach(btn=>{const k=btn.dataset.i||"";btn.textContent=tr(k)});
 renderProducts();renderCart();if(adminUnlocked)renderAdmin();
+ translateArabicDom();
 }
 function setLanguage(v){language=translations[v]?v:"en";save(STORAGE.language,language);applyLanguage()}
 function renderProducts(){
@@ -1064,6 +1102,7 @@ const stock=p.delivery_type==="key"?" · "+(p.keys_available||0)+" available / "
 const stockForm=p.delivery_type==="key"?'<textarea id="keys_'+escapeHTML(p.id)+'" placeholder="Add more keys, one per line" style="width:100%;margin-top:8px"></textarea><button class="btn small secondary" style="margin-top:6px" onclick="addMoreKeys(\''+escapeHTML(p.id)+'\')">Add keys</button>':"";
 return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)+'</strong><br><small>'+escapeHTML(p.product_code||"")+' · '+price+' · '+escapeHTML(p.delivery_type)+' · '+status+stock+'</small><br>'+stockForm+'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><button class="btn small secondary" onclick="editProduct(\''+escapeHTML(p.id)+'\')">Edit All</button><button class="btn small secondary" onclick="toggleMaintenance(\''+escapeHTML(p.id)+'\','+(!p.is_maintenance)+')">'+(p.is_maintenance?"Resume":"Maintenance")+'</button><button class="btn danger small" onclick="deleteProduct(\''+escapeHTML(p.id)+'\')">Delete</button></div></div></div>'
 }).join(""):"<p>No database products yet.</p>";
+ translateArabicDom();
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
 let autoNewApkIcon=null,autoEditApkIcon=null;
