@@ -573,11 +573,16 @@ main{padding:0 14px}
 /* Persistent Gata Only player: keep iframe mounted so pause/resume preserves playback position.
    Background playback depends on the browser and Android power-management settings. */
 let enzoMusicOn=false;
-function sendGataCommand(command){
+function sendGataCommand(command,args=[]){
 const frame=document.querySelector("#gataPlayer iframe");
 if(frame&&frame.contentWindow){
-frame.contentWindow.postMessage(JSON.stringify({event:"command",func:command,args:[]}),"*");
+frame.contentWindow.postMessage(JSON.stringify({event:"command",func:command,args}),"*");
 }
+}
+function startGataAudio(){
+sendGataCommand("unMute");
+sendGataCommand("setVolume",[100]);
+sendGataCommand("playVideo");
 }
 function toggleEnzoMusic(){
 const button=document.getElementById("musicToggle");
@@ -591,9 +596,9 @@ label.textContent="MUSIC OFF";
 return;
 }
 if(!document.querySelector("#gataPlayer iframe")){
-player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only" src="https://www.youtube-nocookie.com/embed/-r687V8yqKY?enablejsapi=1&autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="eager"></iframe>';
+player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only" src="https://www.youtube.com/embed/-r687V8yqKY?enablejsapi=1&autoplay=1&mute=0&controls=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="eager" onload="startGataAudio()"></iframe>';
 }else{
-sendGataCommand("playVideo");
+startGataAudio();
 }
 player.classList.add("show");
 enzoMusicOn=true;
