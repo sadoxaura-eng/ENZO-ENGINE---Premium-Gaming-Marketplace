@@ -26,7 +26,7 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);
     var count=Math.max(18,Math.min(w<680?28:58,Math.floor(w*h/24000)));
     particles=[];
-    for(var i=0;i<count;i++)particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,r:.6+Math.random()*1.2,c:Math.random()>.5?'0,234,255':'146,92,255'});
+    for(var i=0;i<count;i++)particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,r:.6+Math.random()*1.2,c:Math.random()>.5?'255,80,170':'255,55,205'});
   }
   function draw(){
     if(!ctx||document.hidden)return;
@@ -34,7 +34,7 @@
     var horizon=h*.72;
     for(var k=0;k<9;k++){
       var p=(k+((Date.now()/90)%100)/100)/9,y=horizon+(h-horizon)*p*p;
-      ctx.strokeStyle='rgba(146,92,255,'+(.025+p*.075)+')';ctx.lineWidth=1;
+      ctx.strokeStyle='rgba(255,70,170,'+(.025+p*.075)+')';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
     }
     for(var i=0;i<particles.length;i++){
