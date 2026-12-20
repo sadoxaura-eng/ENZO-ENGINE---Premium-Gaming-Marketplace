@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080812">
 <meta name="description" content="ENZO ENGINE Premium Gaming Marketplace">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5783346037543103" crossorigin="anonymous"></script>
 <title>ENZO ENGINE | Gaming Marketplace</title>
 
 <style>
@@ -651,21 +652,17 @@ async function toggleEnzoMusic(){
 const backgroundAudio=document.getElementById("backgroundMusic");
 backgroundAudio.addEventListener("pause",()=>setMusicButton(false));
 backgroundAudio.addEventListener("play",()=>setMusicButton(true));
-// Google AdSense: replace these placeholders with the IDs from your AdSense account.
+// Google AdSense: the base script is loaded in the document head for site verification and Auto ads.
 const ADSENSE_CONFIG={client:"ca-pub-5783346037543103",topSlot:"",bottomSlot:""};
 function initializeAdSense(){
  const {client,topSlot,bottomSlot}=ADSENSE_CONFIG;
- if(!/^ca-pub-\\d{16}$/.test(client)||!/^\\d+$/.test(topSlot)||!/^\\d+$/.test(bottomSlot))return;
- const slots=[["adSlotTop",topSlot],["adSlotBottom",bottomSlot]];
- const script=document.createElement("script");script.async=true;
- script.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(client);
- script.crossOrigin="anonymous";
- script.onload=()=>slots.forEach(([id,slot])=>{
+ if(!/^ca-pub-\d{16}$/.test(client))return;
+ [[ "adSlotTop",topSlot ],[ "adSlotBottom",bottomSlot ]].forEach(([id,slot])=>{
+  if(!/^\d+$/.test(slot))return;
   const wrap=document.getElementById(id),unit=wrap?.querySelector("ins.adsbygoogle");if(!wrap||!unit)return;
   unit.setAttribute("data-ad-client",client);unit.setAttribute("data-ad-slot",slot);wrap.classList.add("is-configured");
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(error){console.warn("AdSense slot unavailable",error)}
  });
- document.head.appendChild(script);
 }
 
 const STORAGE={
