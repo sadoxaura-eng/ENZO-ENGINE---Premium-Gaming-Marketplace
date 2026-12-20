@@ -277,12 +277,12 @@ transition:.3s;box-shadow:0 15px 50px #0007;max-width:90%;text-align:center;font
 @keyframes eeModalIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 #support .footer-inner{animation:eeRise .7s both}
 .brand{background-size:220%;animation:eeShimmer 5s linear infinite}
-.music-toggle{position:fixed;right:18px;bottom:20px;z-index:10000;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #24c8ff88;border-radius:30px;background:linear-gradient(110deg,#15152bf2,#252044f2);color:#dffaff;font-size:11px;font-weight:900;letter-spacing:1.4px;box-shadow:0 0 22px #24c8ff30;backdrop-filter:blur(12px);cursor:pointer;transition:.25s}
+.gata-player{position:fixed;right:18px;bottom:76px;z-index:9999;width:260px;height:146px;border:1px solid #24c8ff77;border-radius:14px;overflow:hidden;background:#080b18;box-shadow:0 0 24px #24c8ff30;display:none}.gata-player.show{display:block}.gata-player iframe{width:100%;height:100%;border:0}.music-toggle{position:fixed;right:18px;bottom:20px;z-index:10000;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #24c8ff88;border-radius:30px;background:linear-gradient(110deg,#15152bf2,#252044f2);color:#dffaff;font-size:11px;font-weight:900;letter-spacing:1.4px;box-shadow:0 0 22px #24c8ff30;backdrop-filter:blur(12px);cursor:pointer;transition:.25s}
 .music-toggle:hover{transform:translateY(-3px);box-shadow:0 0 30px #24c8ff66}
 .music-toggle.playing{border-color:#a77bff;box-shadow:0 0 25px #925cff66;animation:eePulse 2s infinite}
 .motion-watch{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .motion-watch.motion-visible{opacity:1;transform:translateY(0)}
-@media(max-width:680px){.music-toggle{right:12px;bottom:12px;padding:10px 12px;font-size:10px}}
+@media(max-width:680px){.music-toggle{right:12px;bottom:12px;padding:10px 12px;font-size:10px}.gata-player{right:12px;bottom:64px;width:220px;height:124px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 [dir="rtl"] .hero:after{right:auto;left:5%}
@@ -564,29 +564,31 @@ main{padding:0 14px}
 
 <div class="toast" id="toast"></div>
 <button id="musicToggle" class="music-toggle" type="button" onclick="toggleEnzoMusic()" aria-label="Toggle background music">♫ <span id="musicLabel">MUSIC OFF</span></button>
+<div id="gataPlayer" class="gata-player" aria-label="Gata Only official music player"></div>
 
 <script src="https://youcanpay.com/yp.js"></script>
 <script>
 "use strict";
 
-/* Original ENZO ENGINE synth loop — starts only after the visitor taps Music */
-let enzoAudio=null, enzoMusicTimer=null, enzoMusicStep=0;
+/* Official FloyyMenor & Cris MJ Gata Only video embed; playback starts only after user click */
+let enzoMusicOn=false;
 function toggleEnzoMusic(){
-const button=document.getElementById("musicToggle"),label=document.getElementById("musicLabel");
-if(enzoMusicTimer){clearInterval(enzoMusicTimer);enzoMusicTimer=null;button.classList.remove("playing");label.textContent="MUSIC OFF";return}
-try{
-const AudioCtx=window.AudioContext||window.webkitAudioContext;
-if(!AudioCtx)throw new Error("Audio is not supported");
-if(!enzoAudio)enzoAudio=new AudioCtx();
-enzoAudio.resume();
-const melody=[220,261.63,329.63,392,329.63,293.66,261.63,196,220,261.63,349.23,440,392,349.23,293.66,196];
-const playTone=(freq,duration,volume,type)=>{
-const osc=enzoAudio.createOscillator(),gain=enzoAudio.createGain();
-osc.type=type||"triangle";osc.frequency.setValueAtTime(freq,enzoAudio.currentTime);
-gain.gain.setValueAtTime(.0001,enzoAudio.currentTime);
-gain.gain.exponentialRampToValueAtTime(volume,enzoAudio.currentTime+.035);
-gain.gain.exponentialRampToValueAtTime(.0001,enzoAudio.currentTime+duration);
-osc.connect(gain);gain.connect(enzoAudio.destination);osc.start();osc.stop(enzoAudio.currentTime+duration+.03);
+const button=document.getElementById("musicToggle");
+const label=document.getElementById("musicLabel");
+const player=document.getElementById("gataPlayer");
+if(enzoMusicOn){
+player.innerHTML="";
+player.classList.remove("show");
+enzoMusicOn=false;
+button.classList.remove("playing");
+label.textContent="MUSIC OFF";
+return;
+}
+player.innerHTML='<iframe title="FloyyMenor & Cris MJ - Gata Only (Official Video)" src="https://www.youtube-nocookie.com/embed/-r687V8yqKY?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="eager"></iframe>';
+player.classList.add("show");
+enzoMusicOn=true;
+button.classList.add("playing");
+label.textContent="GATA ONLY ON";
 };
 const tick=()=>{
 const n=melody[enzoMusicStep%melody.length];
