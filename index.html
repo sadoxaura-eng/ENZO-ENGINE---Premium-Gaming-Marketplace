@@ -848,8 +848,42 @@ return '<div class="admin-item"><div style="flex:1"><strong>'+escapeHTML(p.name)
 }).join(""):"<p>No database products yet.</p>";
 }catch(error){$("adminProducts").innerHTML='<p style="color:#ff6b7a">'+escapeHTML(error.message)+'</p>'}
 }
+let autoNewApkIcon=null,autoEditApkIcon=null;
+async function extractApkIcon(file,previewId,statusId,target){
+const status=$(statusId),preview=$(previewId);
+if(status)status.textContent="Reading APK and searching for its app icon...";
+try{
+const mod=await import("https://esm.sh/jszip@3.10.1");
+const JSZip=mod.default||mod;
+const zip=await JSZip.loadAsync(file);
+const candidates=Object.keys(zip.files).filter(name=>{
+const low=name.toLowerCase();
+return !zip.files[name].dir && /^res\/(mipmap|drawable)(-[^/]+)?\//.test(low) && /\.(png|webp|jpg|jpeg)$/.test(low);
+}).map(name=>{
+const low=name.toLowerCase(),base=low.split("/").pop();
+let score=0;
+if(/ic_launcher|app_icon|launcher|(^|[_-])icon/.test(base))score+=100;
+if(/xxxhdpi/.test(low))score+=30;else if(/xxhdpi/.test(low))score+=25;else if(/xhdpi/.test(low))score+=20;else if(/hdpi/.test(low))score+=15;
+if(/mipmap/.test(low))score+=10;
+if(/round|foreground|background|monochrome|preview|notification|small/.test(base))score-=50;
+if(/\.webp$/.test(low))score+=2;
+return {name,score};
+}).sort((a,b)=>b.score-a.score);
+if(!candidates.length||candidates[0].score<10)throw new Error("No standard launcher icon was found in this APK.");
+const blob=await zip.file(candidates[0].name).async("blob");
+const type=candidates[0].name.toLowerCase().endsWith(".webp")?"image/webp":"image/png";
+const iconFile=new File([blob],"auto-app-icon."+(type==="image/webp"?"webp":"png"),{type});
+if(target==="new")autoNewApkIcon=iconFile;else autoEditApkIcon=iconFile;
+if(preview){preview.src=URL.createObjectURL(iconFile);preview.hidden=false}
+if(status)status.textContent="App icon extracted automatically from APK ✓";
+}catch(error){
+if(target==="new")autoNewApkIcon=null;else autoEditApkIcon=null;
+if(status)status.textContent="Automatic icon extraction unavailable. You can choose an image manually.";
+}
+}
 async function uploadProductFile(inputId,kind,statusId){
-const file=$(inputId)?.files?.[0];if(!file)return null;
+const selected=$(inputId)?.files?.[0];
+const file=selected||(inputId==="newImageFile"?autoNewApkIcon:inputId==="editImageFile"?autoEditApkIcon:null);if(!file)return null;
 const status=$(statusId);if(status)status.textContent="Uploading 0%...";
 try{
 const sdk=await import("https://esm.sh/@vercel/blob@2.0.0/client");
@@ -883,7 +917,7 @@ if(apkFile&&deliveryType!=="key")payload.deliveryUrl=await uploadProductFile("ne
 payload.imageUrl=await uploadProductFile("newImageFile","images","newImageStatus");
 const response=await fetch("/api/admin/products",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)}),data=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(data.error||"Could not save product");
-$("newName").value="";$("newPrice").value="";fillDurationPrices("new",{"1":0});$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";$("newApkFile").value="";$("newImageFile").value="";$("newImagePreview").hidden=true;$("newApkStatus").textContent="Choose an APK from your phone.";$("newImageStatus").textContent="Optional: add an app cover image.";
+$("newName").value="";$("newPrice").value="";fillDurationPrices("new",{"1":0});$("newCode").value="";$("newUrl").value="";$("newEmoji").value="";$("newDescription").value="";$("newMaintenance").checked=false;$("newKeys").value="";$("newApkFile").value="";$("newImageFile").value="";autoNewApkIcon=null;$("newImagePreview").hidden=true;$("newApkStatus").textContent="Choose an APK from your phone.";$("newImageStatus").textContent="Optional: add an app cover image.";
 await renderAdmin();await loadStoreProducts();showToast(data.message||"Product saved");
 }catch(error){showToast(error.message)}
 }
@@ -953,10 +987,10 @@ if(!response.ok)throw new Error(data.error||"Could not delete product");
 await Promise.all([renderAdmin(),loadStoreProducts()]);showToast("Product permanently deleted");
 }catch(error){showToast(error.message)}
 }
-$("newImageFile").addEventListener("change",()=>previewProductImage("newImageFile","newImagePreview","newImageStatus"));
-$("editImageFile").addEventListener("change",()=>previewProductImage("editImageFile","editImagePreview","editImageStatus"));
-$("newApkFile").addEventListener("change",()=>{$("newApkStatus").textContent=$("newApkFile").files[0]?.name||"Choose an APK from your phone."});
-$("editApkFile").addEventListener("change",()=>{$("editApkStatus").textContent=$("editApkFile").files[0]?.name||"Select a new APK only if you want to replace it."});
+$("newImageFile").addEventListener("change",()=>{autoNewApkIcon=null;previewProductImage("newImageFile","newImagePreview","newImageStatus")});
+$("editImageFile").addEventListener("change",()=>{autoEditApkIcon=null;previewProductImage("editImageFile","editImagePreview","editImageStatus")});
+$("newApkFile").addEventListener("change",()=>{autoNewApkIcon=null;const file=$("newApkFile").files[0];$("newApkStatus").textContent=file?file.name:"Choose an APK from your phone.";if(file)extractApkIcon(file,"newImagePreview","newImageStatus","new")});
+$("editApkFile").addEventListener("change",()=>{autoEditApkIcon=null;const file=$("editApkFile").files[0];$("editApkStatus").textContent=file?file.name:"Select a new APK only if you want to replace it.";if(file)extractApkIcon(file,"editImagePreview","editImageStatus","edit")});
 $("language").addEventListener("change",e=>setLanguage(e.target.value));
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")submitAdminLogin()});
 $("search").addEventListener("input",renderProducts);$("sort").addEventListener("change",renderProducts);$("currency").addEventListener("change",()=>{localStorage.setItem("enzo_currency_manual","1");renderProducts();renderCart();if(adminUnlocked)renderAdmin()});
